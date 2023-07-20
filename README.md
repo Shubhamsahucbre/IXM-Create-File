@@ -28,15 +28,16 @@ As a result, users do not have to know about programming to write tests, but you
 - copy root file `.env.example` an name the copy `.env`
 - fill up the variables in `.env` file
 - open a terminal in VSCode and run `npm install` to install dependencies
-- run `npm run test` to run cucumber test
 
-### Other commands
-
+To run tests:
 - `npm run testByTags "@abc or @xyz"`: run tests by tag names
 - `npm run testDebug @toDebug`: run tests with verbose messages
-- `npm run verify`: checks the Typescript and Esling syntax validy of your tests (for developers only)
 
 After each test run, test reports will be created in the `reports` folder.
+  
+### Other commands
+
+- `npm run verify`: checks the Typescript and Esling syntax validy of your tests (for developers only)
 
 ## Writing tests
 This framework uses Cucumber for tests:
