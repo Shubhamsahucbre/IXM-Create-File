@@ -43,11 +43,12 @@
   "private": true,
   "repository": "https://github.com/cbre360/host-api-automation-framework.git",
   "scripts": {
+    "lint": "cross-env NODE_OPTIONS='--max_old_space_size=4096' eslint --output-file eslint_report.json --format json \"src/**/*.{js,jsx,json,ts,tsx,html,md}\"",
     "postinstall": "husky install",
     "test": "npx cucumber-js tests/features/**/*.feature",
     "testByTags": "npx cucumber-js tests/features/**/*.feature --tags",
     "testBySteps": "npx cucumber-js tests/features/**/*.feature --format usage",
-    "testDebug": "cross-env DEBUG=true npx cucumber-js tests/features/**/*.feature",
+    "testDebug": "cross-env DEBUG=true npx cucumber-js tests/features/**/*.feature --tags",
     "verify": "lint-staged && tsc --noEmit"
   },
   "engines": {
