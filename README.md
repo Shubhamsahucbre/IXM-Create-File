@@ -33,7 +33,7 @@ As a result, users do not have to know about programming to write tests, but you
 ### Other commands
 
 - `npm run testByTags "@abc or @xyz"`: run tests by tag names
-- `npm run testDebug --tags @toDebug`: run tests with verbose messages
+- `npm run testDebug @toDebug`: run tests with verbose messages
 - `npm run verify`: checks the Typescript and Esling syntax validy of your tests (for developers only)
 
 ## Writing tests
