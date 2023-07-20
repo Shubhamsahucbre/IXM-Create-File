@@ -2,7 +2,7 @@
 
 This is the BDD repo for doing regression testing on Host APIs.
 
-It uses CucumberJS, and steps are written in Typescript, and a syntax very close to [Karate](https://github.com/karatelabs/karate).
+It uses CucumberJS, and a syntax inspired by [Karate](https://github.com/karatelabs/karate).
 
 As a result, users do not have to know about programming to write tests, but you have to know about Cucumber Datatables and docStrings for instance. 
 
