@@ -1,0 +1,192 @@
+# Host API regression testing suite
+
+This is the BDD repo for doing regression testing on Host APIs.
+
+It uses CucumberJS, and steps are written in Typescript, and a syntax very close to [Karate](https://github.com/karatelabs/karate).
+
+As a result, users do not have to know about programming to write tests, but you have to know about Cucumber Datatables and docStrings for instance. 
+
+```
+    Given url '/space/searchProperties'
+    Given request {"propertyKey": "mapSpaceCrossRefId", "propertyValues": ["2100ROSS-17TH-AMBER"]}
+    When method post
+    Then status 200
+    And response.mapSpaceCrossRefId == request.mapSpaceCrossRefId
+```
+
+## Installation
+
+- install [VSCode](https://code.visualstudio.com/download).
+- install [NodeJS 18 LTS](https://nodejs.org/en). From MacOs, it is recommended to use HomeBrew, and Chocolatey from Windows.
+- install Git. From MacOs, it is recommended to use HomeBrew, and Chocolatey from Windows
+- from VScode, clone this repository, see [here](https://learn.microsoft.com/en-us/azure/developer/javascript/how-to/with-visual-studio-code/clone-github-repository?tabs=create-repo-command-palette%2Cinitialize-repo-activity-bar%2Ccreate-branch-command-palette%2Ccommit-changes-command-palette%2Cpush-command-palette)
+- VSCode will prompt you to open folder, accept
+- VSCode will prompt you to install recommended extensions, also accept
+
+## Running
+
+- copy root file `.env.example` an name the copy `.env`
+- fill up the variables in `.env` file
+- open a terminal in VSCode and run `npm install` to install dependencies
+- run `npm run test` to run cucumber test
+
+### Other commands
+
+- `npm run testByTags "@abc or @xyz"`: run tests by tag names
+- `npm run testDebug --tags @toDebug`: run tests with verbose messages
+- `npm run verify`: checks the Typescript and Esling syntax validy of your tests (for developers only)
+
+## Writing tests
+This framework uses Cucumber for tests:
+- `tests/features` folder contains feature files. The VScode extension will automatically lookup and validate the steps of your scenarios. Sub-folders are authorized.
+- `tests/fixtures` folder contains fixture files (JSON static files). Fixtures are a special Cucumber parameter type added in this project. By adding JSON files in this folder, you can call them as json parameters in your tests. Sub-folders are authorized but file name should be unique accross sub-folders.
+
+### Syntax
+
+`Given url {string}`
+
+Allows to set a url before querying it. It supports substitution variables, using `#(<keyword>)#` as delimiter. See the [keywords section](#Reserved keywords).
+
+The url can be either:
+- a fully qualified url such as `https://google/com/api/`
+- a pathname for Host API, such as `/booking`, the host/environment is set in the .env file
+
+Example: Given url '/space/#(spaceId)#', using a user-defined keyword called "spaceId.
+
+`Given request {json}` or `Given request {fixture}` or `Given request`
+
+Allows to set the body of upcoming API call, using respectively:
+- an inline JSON, for instance `Given request {"propertyKey": "mapSpaceCrossRefId", "propertyValues": ["2100ROSS-17TH-AMBER"]}`
+- a reference to a fixture JSON file, stored in src/fixtures or a subfolder , for instance `Given request myFile.json`
+- a docStrings, for instance 
+```
+Given request 
+"""
+  {
+    "propertyKey": "mapSpaceCrossRefId", 
+    "propertyValues": ["2100ROSS-17TH-AMBER"]
+  }
+"""
+```
+- a dataTable, for instance 
+```
+Given request 
+  | propertyKey       |   mapSpaceCrossRefId |
+  | propertyValues[0] |  2100ROSS-17TH-AMBER |
+```
+
+Note that JSON values can reference keywords as values, see the [keywords section](#Reserved keywords).
+
+`Given path {word}`
+
+Allows to update url by concatenating a path to url. Useful for instance if previous query retrieved a list and you want to query the nth item in the list.
+
+Example: Given path response[0].id
+
+`Given headers {json}`
+
+Allows to set the headers. We only support inline JSON, as most headers are set automatically for Host.
+
+`Given def {word} = {}`
+
+Allows to define a custom variable for later use as substitution variable.
+
+Example: Given def space = response[0]
+
+`When wait for {int} seconds`
+
+Wait for X seconds, may be useful when API triggers async processes in background, for instance:
+- when we update sensor values, it may take a couple of seconds from API acknowledgement to Eventbus and Redis update (async process)
+- when we update a booking event, it may also take some time to get desk/room booking status, as rules are processed asynchronuously by backend
+
+`When method {word}`
+
+Triggers the API call, must be one of get/put/post/delete.
+
+For `delete` method, if the path does not end with a uuid, it will look at the previous response and find an 'id' property, whether the response is an object or array of object, and concatenate the id to the current url.
+
+Example: When method get
+
+`Then status {int}`
+
+Check on status.
+
+Example: Then status 200
+
+`Then match {} == {json}` or `Then match {} == {fixture}` or `Then match {} == {string}` or `Then match {} ==`
+
+Matchers to compare result of API call to static or dynamic values. Note that the comparison is not a deep equal -we only match the properties present in the right hand side of the matcher-.
+
+The options for calling are using:
+- an inline JSON, for instance `Then match response[0] == {"propertyKey": "#notnull", "propertyValues": ["2100ROSS-17TH-AMBER"]}`
+- a reference to a fixture JSON file, stored in src/fixtures or a subfolder , for instance `Then match response == myFile.json`
+- a fixed value or substitution value, for instance: `Then match response.startTime == request.startTime`
+- a docStrings, for instance 
+```
+Then match response.location ==
+"""
+  {
+    "propertyKey": "mapSpaceCrossRefId", 
+    "propertyValues": ["2100ROSS-17TH-AMBER"]
+  }
+"""
+```
+- a dataTable, for instance 
+```
+Then match response.location ==
+  | propertyKey       |   mapSpaceCrossRefId |
+  | propertyValues[0] |  2100ROSS-17TH-AMBER |
+```
+
+For both sides of the matcher, we can use reserved keywords. 
+
+For right hand side of matcher,we also have a few matching rules that can replace actual values
+- "#notnull": property key is present and a value is set
+- "#notnull": property key is present and the value is null
+- "#string": property key is present and the value is a string 
+- "#boolean": property key is present and the value is a boolean  
+- "#array": property key is present and the value is an array  
+- "#number": property key is present and the value is a number  
+- "#uuid": property key is present and the value is a uuid  
+- "#ignore": ignore this property for comparison  
+- "#regexp /<myregex>/": property matches the provided regexp
+
+### Reserved keywords
+
+| Keyword  | Description |
+| ------------- | ------------- |
+| request   | Content of the body request of latest API call, set using `Given request...`. Supports selectors, such as `request.id`.  |
+| response  | Content of the body response of latest API call, set by `When method...`. Supports selectors, such as `response[0].id`.  |
+| date      | A date helper object, see [detailed section](#Date helper)
+| <your_keyword>         | You can add your own keywords using `Given def <keyword> = ...`, for instance `Given def space = response[0]`. Supports selectors, such as `space.id`.
+
+
+### Date helper
+
+The date helper object provides several functions.
+
+`now(options)`
+
+Returns the current datetime, in ISO string format, rounded to closest previous quarter.
+
+Example: date.now() returns 2023-07-20T12:30:00.000Z
+
+__options__ 
+An optional object with the following optional properties:
+- decimals: the number of milliseconds decimals in date, default to 3 (ISO)
+
+`addMinutes(numberOfMinutes)`
+
+Returns the current time, augmented by the number of minutes, rounded to closest next quarter.
+
+Example: date.addMinutes(15) returns 2023-07-20T12:45:00.000Z
+
+`addHours(numberOfHours)`
+
+Returns the current time, augmented by the number of hours, rounded to closest next quarter.
+
+Example: date.addHours(25) returns 2023-07-20T14:30:00.000Z
+
+### Future
+[] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
+[] support for EMS / RS: pending multi resource providers support in Host, due with Planon deliverable

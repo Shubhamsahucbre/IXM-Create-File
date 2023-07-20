@@ -1,0 +1,21 @@
+{
+  "branchPrefix": "renovate/",
+  "username": "renovate-release",
+  "gitAuthor": "Renovate Bot <bot@renovateapp.com>",
+  "onboarding": false,
+  "platform": "github",
+  "labels": ["PR: Dependency Update"],
+  "postUpdateOptions": ["yarnDedupeHighest"],
+  "prHourlyLimit": 10,
+  "repositories": ["## TO CHANGE ##"],
+  "packageRules": [
+    {
+      "automerge": true,
+      "automergeType": "pr",
+      "matchPackagePatterns": ["*"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
+    }
+  ]
+}

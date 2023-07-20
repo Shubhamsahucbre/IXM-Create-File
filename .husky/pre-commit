@@ -1,0 +1,8 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+## Verify linting
+npx lint-staged
+
+## Verify Typescript correctness
+npx tsc --noEmit

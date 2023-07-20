@@ -1,0 +1,441 @@
+/* eslint-disable max-depth */
+import {
+  setDefaultTimeout,
+  setWorldConstructor,
+  When,
+  Then,
+  Given,
+  DataTable,
+} from '@cucumber/cucumber';
+import { TestDataMemory } from '../utils/customWorld';
+import get from 'lodash/get';
+import set from 'lodash/set';
+//import set from 'lodash/set';
+import { query } from '../utils/apiClient';
+import { waitXSeconds } from '../utils/date';
+import assert from 'node:assert';
+
+// Override default timetout, to have time to authenticate
+setDefaultTimeout(20 * 1000);
+// Override default cucumber world
+setWorldConstructor(TestDataMemory);
+
+const debug = (...msg: unknown[]) => {
+  if (process.env.DEBUG) {
+    console.debug(...msg);
+  }
+};
+
+/**
+ * Fetches xpath from response data
+ * @param responseData response's data
+ * @param xpath path to fetch, for instance 'person[0].name'
+ * @returns
+ */
+const extractFromResponse = <T>(responseData: unknown, xpath: string) => {
+  let searchPath = xpath.substring('response'.length);
+  if (searchPath.length === 0) return responseData as T;
+  if (searchPath.startsWith('.')) searchPath = searchPath.substring(1);
+  return get(responseData, searchPath) as T;
+};
+
+const extractFromRequest = <T>(requestBody: unknown, xpath: string) => {
+  let searchPath = xpath.substring('request'.length);
+  if (searchPath.length === 0) return requestBody as T;
+  if (searchPath.startsWith('.')) searchPath = searchPath.substring(1);
+  return get(requestBody, searchPath) as T;
+};
+
+Given('url {string}', function (this: TestDataMemory, url: string) {
+  const substitutionExpressions = url.match(/#\([^#]+\)#/gm);
+  let newUrl = url;
+  substitutionExpressions?.forEach((subs) => {
+    const substitutionValue = subs.substring(2).slice(0, -2);
+    newUrl = newUrl.replace(
+      subs,
+      evalVariable(this, substitutionValue) as string,
+    );
+  });
+  debug(`url: ${newUrl}`);
+  this.url = newUrl;
+});
+
+Given(
+  'request {json}',
+  function (this: TestDataMemory, payload: Record<string, unknown>) {
+    debug(`request json: `, payload);
+    this.request = payload;
+  },
+);
+
+Given(
+  'request {fixture}',
+  function (this: TestDataMemory, payload: Record<string, unknown>) {
+    const object = { ...payload };
+    evalObject(this, payload, object, '');
+    debug(`request fixture: `, object);
+    this.request = object;
+  },
+);
+
+Given('request', function (this: TestDataMemory, payload: unknown) {
+  const object = {} as Record<string, unknown>;
+  if (!payload) {
+    throw new Error(`request should be added as datatable or docStrings`);
+  }
+  if (payload instanceof DataTable) {
+    payload.raw().forEach(([key, value]) => {
+      set(object, key, evalVariable(this, value));
+    });
+    debug(`request datatable: `, object);
+  } else {
+    const parsedPayload = JSON.parse(payload as string) as unknown;
+    evalObject(this, parsedPayload, object, '');
+    debug(`request docstrings: `, object);
+  }
+  this.request = object;
+});
+
+Given('path {word}', function (this: TestDataMemory, path: string) {
+  if (!this.url) {
+    throw new Error('Missing url: you should set url before this step');
+  }
+  let newPath = path;
+  if (path.startsWith('response')) {
+    newPath = extractFromResponse<string>(this.response?.data, path);
+  } else if (path.startsWith('request')) {
+    newPath = extractFromRequest<string>(this.request?.data, path);
+  } else if (this.check(path)) {
+    newPath = this.load(path);
+  }
+  const separator = this.url?.endsWith('/') ? '' : '/';
+  const newUrl = this.url + separator + newPath;
+  debug(`path: ${newUrl}`);
+  this.url = newUrl;
+});
+
+Given(
+  'headers {json}',
+  function (this: TestDataMemory, json: Record<string, unknown>) {
+    Object.keys(json).forEach((key) => {
+      const value = json[key];
+      const envValue =
+        typeof value === 'string' &&
+        value.startsWith('process.env') &&
+        process.env[value.split('.').slice(-1)[0]];
+      // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+      const newValue = envValue || value;
+      this.headers[key] = String(newValue);
+    });
+    debug(`headers: `, this.headers);
+  },
+);
+
+Given(
+  'def {word} = {}',
+  function (
+    this: TestDataMemory,
+    variableName: string,
+    evaluateString: string,
+  ) {
+    let final;
+    try {
+      // Test if def is json
+      final = JSON.parse(evaluateString) as unknown;
+    } catch (e) {
+      // nothing to do
+    }
+    if (!final) {
+      final = evalVariable(this, evaluateString);
+    }
+    debug(`def ${variableName}: `, final);
+
+    assert.ok(final, `Evaluate def ${variableName}`);
+    this.save(variableName, final);
+  },
+);
+
+When(
+  'wait for {int} seconds',
+  async function (this: TestDataMemory, seconds: number) {
+    await waitXSeconds(seconds);
+  },
+);
+
+When(
+  'method {word}',
+  async function (
+    this: TestDataMemory,
+    method: 'get' | 'post' | 'put' | 'delete',
+  ) {
+    this.method = method;
+    if (!this.url) {
+      throw new Error('Missing url: you should set url before this step');
+    }
+    const body = this.request;
+    if (method === 'put' || method === 'post') {
+      if (!this.request) {
+        throw new Error(
+          'Missing request body: you should set request before this step',
+        );
+      }
+    }
+    if (
+      method === 'delete' &&
+      !this.url.match(/[a-z,0-9,-]{36,36}$/gm) &&
+      this.response?.data
+    ) {
+      const separator = this.url?.endsWith('/') ? '' : '/';
+      if (Array.isArray(this.response.data)) {
+        for (const obj of this.response.data) {
+          if (obj && typeof obj !== 'object') {
+            throw new Error('Could not find id property in array response');
+          }
+          await query(
+            this.url + separator + (obj as Record<string, string>).id,
+            { method: 'DELETE' },
+          );
+        }
+      } else {
+        await query(
+          this.url + separator + (this.response.data as { id: string }).id,
+          {
+            method: 'DELETE',
+          },
+        );
+      }
+    } else {
+      const headers = { ...this.headers };
+      this.response = await query(this.url, {
+        body,
+        method: method.toUpperCase(),
+        headers,
+      });
+      debug(`method ${method} response: `, this.response?.data);
+    }
+  },
+);
+
+Then('status {int}', function (this: TestDataMemory, statusCode: number) {
+  if (!this.response) {
+    throw new Error(
+      'Missing response: you should call "When method ..." first',
+    );
+  }
+  assert.equal(this.response.status, statusCode);
+});
+
+// Compare values
+const compareValues = (source: any, target: any) => {
+  if (source === '#notnull') {
+    assert.ok(target, `"${target}" is not defined or is null`);
+  } else if (source === '#null') {
+    assert.ok(target === null, `"${target}" is not null`);
+  } else if (typeof source === 'string' && source.startsWith('#regexp ')) {
+    const regexp = source.replace('#regexp ', '');
+    assert.ok(
+      (target as string).match(regexp),
+      `"${target}" is not match regexp ${regexp}`,
+    );
+  } else if (source === '#ignore') {
+    // do nothing
+  } else if (source === '#array') {
+    assert.ok(Array.isArray(target), `"${target}" is not an array`);
+  } else if (source === '#object') {
+    assert.ok(
+      target && typeof target === 'object',
+      `"${target}" is not an object`,
+    );
+  } else if (source === '#boolean') {
+    assert.ok(
+      target === true || target === false,
+      `"${target}" is not a boolean`,
+    );
+  } else if (source === '#number') {
+    assert.ok(typeof target === 'number', `"${target}" is not a number`);
+  } else if (source === '#string') {
+    assert.ok(typeof target === 'string', `"${target}" is not a string`);
+  } else if (source === '#uuid') {
+    assert.ok(
+      (target as string).match(/[a-z,0-9,-]{36,36}$/gm),
+      `"${target}" is not a uuid`,
+    );
+  } else {
+    assert.equal(source, target);
+  }
+};
+
+// Compare objects, using properties in source only
+const compareObjects = (source: any, target: any, path = '') => {
+  if (Array.isArray(source)) {
+    source.forEach((el, index) => {
+      compareObjects(el, (target as unknown[])[index], path + `[${index}]`);
+    });
+  } else {
+    Object.keys(source as Record<string, unknown>).forEach((key) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      if (source[key] && typeof source[key] === 'object') {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        compareObjects(source[key], target[key], path + `.${key}`);
+      } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        compareValues(source[key], target[key]);
+      }
+    });
+  }
+};
+
+// Evaluate JSON provided
+const evalObject = (
+  dataMemory: TestDataMemory,
+  fragment: any,
+  source: any,
+  path = '',
+) => {
+  if (Array.isArray(fragment)) {
+    fragment.forEach((el, index) => {
+      evalObject(dataMemory, el, source, path + `[${index}]`);
+    });
+  } else {
+    Object.keys(fragment as Record<string, unknown>).forEach((key) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      if (fragment[key] && typeof fragment[key] === 'object') {
+        evalObject(
+          dataMemory,
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          fragment[key],
+          source,
+          path ? path + `.${key}` : key,
+        );
+      } else {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
+        const val = evalVariable(dataMemory, fragment[key]);
+        set(source, path ? path + `.${key}` : key, val);
+      }
+    });
+  }
+};
+
+// Evaluate variable
+const evalVariable = (
+  dataMemory: TestDataMemory,
+  variable: string,
+): unknown => {
+  // If it is not a string, then it cannot be substituted, return raw
+  if (typeof variable !== 'string') return variable;
+  if (variable.match(/^#\([^#]+\)#$/gm)) {
+    // Inline javascript found, evaluate
+    return evalVariable(
+      dataMemory,
+      variable.substring(2).slice(0, -2),
+    ) as string;
+  }
+  if (variable.startsWith('response')) {
+    // Variable references response
+    if (!dataMemory.response) {
+      throw new Error('Missing response: you should call api before this step');
+    }
+    // If the matcher contains response, then fetch data from response
+    return extractFromResponse(dataMemory.response?.data, variable);
+  } else if (variable.startsWith('request')) {
+    // Variable references request
+    if (!dataMemory.request) {
+      throw new Error('Missing request: you should call api before this step');
+    }
+    // If the matcher contains response, then fetch data from response
+    return extractFromRequest(dataMemory.request, variable);
+  } else if (variable.startsWith('date.')) {
+    // Variable references a date
+
+    // eslint-disable-next-line no-eval
+    return eval('dataMemory.' + variable);
+  } else {
+    // Looks into the custom world for the variable
+    const dotIndex = variable.indexOf('.');
+    const bracketIndex = variable.indexOf('[');
+    const spaceIndex = variable.indexOf(' ');
+    if ((dotIndex > 0 || bracketIndex > 0) && spaceIndex < 0) {
+      // We need to fetch deep into the value using an xpath
+      if (dotIndex > 0 && bracketIndex > 0) {
+        if (dotIndex < bracketIndex) {
+          const [m, ...rest] = variable.split('.');
+          if (!dataMemory.check(m)) {
+            return variable;
+          }
+          return get(dataMemory.load(m), rest.join('.'));
+        } else {
+          const [m, ...rest] = variable.split('[');
+          if (!dataMemory.check(m)) {
+            return variable;
+          }
+          return get(dataMemory.load(m), rest.join('['));
+        }
+      }
+      const separator = dotIndex > 0 ? '.' : '[';
+      const [m, ...rest] = variable.split(separator);
+      if (!dataMemory.check(m)) {
+        return variable;
+      }
+      return get(dataMemory.load(m), rest.join(separator));
+    } else {
+      try {
+        return dataMemory.load(variable);
+      } catch (e) {
+        return variable;
+      }
+    }
+  }
+};
+
+// Only compare the provided properties, not deepEqual
+function looseCompareResponse(
+  this: TestDataMemory,
+  matcher: string,
+  jsonOrStringOrDatatable: unknown,
+) {
+  if (!this.response) {
+    throw new Error(
+      'Missing response: you should call "When method ..." first',
+    );
+  }
+  const res = evalVariable(this, matcher);
+
+  if (jsonOrStringOrDatatable instanceof DataTable) {
+    // We are handling a datatable
+    jsonOrStringOrDatatable.raw().forEach(([key, value]) => {
+      compareValues(evalVariable(this, value), get(res, key));
+    });
+  } else if (
+    // inline JSON or coming from fixture
+    Array.isArray(jsonOrStringOrDatatable) ||
+    (jsonOrStringOrDatatable && typeof jsonOrStringOrDatatable === 'object')
+  ) {
+    compareObjects(jsonOrStringOrDatatable, res);
+  } else if (
+    /* Doc strings handling for prettified JSON
+     * """"
+     * {
+     *   a: 1
+     * }
+     * """"
+     * */
+    typeof jsonOrStringOrDatatable === 'string' &&
+    jsonOrStringOrDatatable.trim().startsWith('{') &&
+    jsonOrStringOrDatatable.trim().endsWith('}')
+  ) {
+    compareValues(JSON.parse(jsonOrStringOrDatatable), res);
+  } else {
+    compareValues(jsonOrStringOrDatatable, res);
+  }
+}
+
+// Compare to JSON file content
+Then('match {} == {fixture}', looseCompareResponse);
+
+// Compare to inline JSON
+Then('match {} == {json}', looseCompareResponse);
+
+Then('match {} == {string}', looseCompareResponse);
+
+// Compare to Cucumber Datatable
+Then('match {} ==', looseCompareResponse);
