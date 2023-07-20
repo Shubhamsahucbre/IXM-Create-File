@@ -3,3 +3,4 @@ node_modules
 reports
 src/build/*
 yarn.lock
+.DS_Store
