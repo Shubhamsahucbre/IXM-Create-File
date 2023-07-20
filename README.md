@@ -36,6 +36,8 @@ As a result, users do not have to know about programming to write tests, but you
 - `npm run testDebug @toDebug`: run tests with verbose messages
 - `npm run verify`: checks the Typescript and Esling syntax validy of your tests (for developers only)
 
+After each test run, test reports will be created in the `reports` folder.
+
 ## Writing tests
 This framework uses Cucumber for tests:
 - `tests/features` folder contains feature files. The VScode extension will automatically lookup and validate the steps of your scenarios. Sub-folders are authorized.
