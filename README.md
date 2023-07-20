@@ -188,5 +188,5 @@ Returns the current time, augmented by the number of hours, rounded to closest n
 Example: date.addHours(25) returns 2023-07-20T14:30:00.000Z
 
 ### Future
-[] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
-[] support for EMS / RS: pending multi resource providers support in Host, due with Planon deliverable
+- [ ] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
+- [ ] support for EMS / RS: pending multi resource providers support in Host, due with Planon deliverable
