@@ -32,8 +32,13 @@ export class TestDataMemory extends World {
       addHours(roundToNextQuarter(new Date()), hours).toISOString(),
     addMinutes: (minutes: number) =>
       addMinutes(roundToNextQuarter(new Date()), minutes).toISOString(),
-    endOfDay: () => endOfDay(new Date()).toISOString(),
-    startOfDay: () => startOfDay(new Date()).toISOString(),
+    endOfDay: (date?: string) =>
+      endOfDay(date ? new Date(date) : new Date()).toISOString(),
+    startOfDay: (offsetHours = 0, date?: string) =>
+      addHours(
+        startOfDay(date ? new Date(date) : new Date()),
+        offsetHours,
+      ).toISOString(),
   };
 
   constructor(options: any) {

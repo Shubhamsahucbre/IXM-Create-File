@@ -196,6 +196,16 @@ Returns the current time, augmented by the number of hours, rounded to closest n
 
 Example: date.addHours(25) returns 2023-07-20T14:30:00.000Z
 
+`endOfDay(date)`
+
+Returns the end of the day in ISO string format for the date provided (also in ISO string format). If no date is provided as parameter, it uses current day in system timezone.
+
+`startOfDay(offsetHours = 0, date?: string)`
+
+Returns the start of the day in ISO string format for the date provided (also in ISO string format). If no date is provided as parameter, it uses current day in system timezone.
+
+Offset parameter can be used to start after x hours.
+
 ### Future
 - [ ] support for form submission
 - [ ] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
