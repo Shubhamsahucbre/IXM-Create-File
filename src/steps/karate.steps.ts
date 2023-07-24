@@ -14,6 +14,7 @@ import set from 'lodash/set';
 import { query } from '../utils/apiClient';
 import { waitXSeconds } from '../utils/date';
 import assert from 'node:assert';
+import { spawnSync } from 'node:child_process';
 
 // Override default timetout, to have time to authenticate
 setDefaultTimeout(20 * 1000);
@@ -128,6 +129,21 @@ Given(
       this.headers[key] = String(newValue);
     });
     debug(`headers: `, this.headers);
+  },
+);
+
+Given(
+  'call feature {word}.feature',
+  function (this: TestDataMemory, featureName: string) {
+    const { status, stdout } = spawnSync(`npm`, [
+      'run',
+      'reusableTest',
+      `"tests/features/**/${featureName}.feature"`,
+    ]);
+
+    if (status !== 0) {
+      throw new Error(stdout.toString());
+    }
   },
 );
 

@@ -7,7 +7,7 @@
  */
 
 import { World } from '@cucumber/cucumber';
-import { addMinutes, addHours } from 'date-fns';
+import { addMinutes, addHours, startOfDay, endOfDay } from 'date-fns';
 import { roundToPreviousQuarter, roundToNextQuarter } from '../utils/date';
 
 export class TestDataMemory extends World {
@@ -32,6 +32,8 @@ export class TestDataMemory extends World {
       addHours(roundToNextQuarter(new Date()), hours).toISOString(),
     addMinutes: (minutes: number) =>
       addMinutes(roundToNextQuarter(new Date()), minutes).toISOString(),
+    endOfDay: () => endOfDay(new Date()).toISOString(),
+    startOfDay: () => startOfDay(new Date()).toISOString(),
   };
 
   constructor(options: any) {

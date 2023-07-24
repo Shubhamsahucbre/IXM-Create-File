@@ -96,6 +96,12 @@ Allows to define a custom variable for later use as substitution variable.
 
 Example: Given def space = response[0]
 
+`Given call feature {word}.feature`
+
+Allows to re-use features in a scenario, for instance cleanup of backend database, or often used sequence.
+
+Example: Given call feature cleanup.feature
+
 `When wait for {int} seconds`
 
 Wait for X seconds, may be useful when API triggers async processes in background, for instance:

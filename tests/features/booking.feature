@@ -38,3 +38,6 @@ Feature: Booking service
     When method delete
     Then status 200
 
+  @test
+  Scenario: use reusable Feature
+    Given call feature cleanup.feature
