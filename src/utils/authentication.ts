@@ -15,11 +15,23 @@ const RESOURCE = 'https://graph.microsoft.com';
 /**
  * Persistent store for tokens
  */
-let tokenStore = {
-  accessToken: '',
-  expiresOn: '2001-01-01T00:00:00.000Z',
-  refreshToken: '',
-} as TokenResponse;
+const getTokenStore = () => {
+  try {
+    const tokens = JSON.parse(process.env.AUTH_TOKENS ?? '') as TokenResponse;
+    return tokens;
+  } catch (e) {
+    return {
+      accessToken: '',
+      expiresOn: '2001-01-01T00:00:00.000Z',
+      refreshToken: '',
+    } as TokenResponse;
+  }
+};
+
+const setTokenStore = (tokens: TokenResponse) => {
+  process.env.AUTH_TOKENS = JSON.stringify(tokens);
+  return tokens;
+};
 
 const authenticationContext = new AuthenticationContext(AUTHORITY, true);
 
@@ -36,6 +48,7 @@ export const getToken = () =>
       reject('Missing env variables USERNAME or PASSWORD');
     }
     const { USERNAME = '', PASSWORD = '' } = process.env;
+    let tokenStore = getTokenStore();
 
     // Token still valid for 2mn
     if (
@@ -53,7 +66,7 @@ export const getToken = () =>
         (error, res) => {
           if (error) return reject('Could not refresh access token');
           const { accessToken, expiresOn } = res as TokenResponse;
-          tokenStore = { ...tokenStore, accessToken, expiresOn };
+          tokenStore = setTokenStore({ ...tokenStore, accessToken, expiresOn });
           return resolve(tokenStore.accessToken);
         },
       );
@@ -65,7 +78,7 @@ export const getToken = () =>
         CLIENTID,
         (error, res) => {
           if (!res || error) return reject(error);
-          tokenStore = res as TokenResponse;
+          tokenStore = setTokenStore(res as TokenResponse);
           return resolve(tokenStore.accessToken);
         },
       );
