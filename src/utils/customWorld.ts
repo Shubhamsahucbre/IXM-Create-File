@@ -13,7 +13,7 @@ import { roundToPreviousQuarter, roundToNextQuarter } from '../utils/date';
 export class TestDataMemory extends World {
   private memory;
   public url?: string;
-  public request?: Record<string, unknown>;
+  public request?: Record<string, unknown> | FormData;
   public response?: Response & { data?: unknown };
   public method?: 'get' | 'post' | 'put' | 'delete';
   public headers: Record<string, string> = {};

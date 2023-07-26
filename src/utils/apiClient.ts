@@ -95,7 +95,7 @@ export const query = async <T>(
     headers,
     ...rest
   }: Omit<RequestInit, 'body'> & {
-    body?: Record<string, unknown> | Record<string, unknown>[];
+    body?: Record<string, unknown> | Record<string, unknown>[] | FormData;
   },
 ) => {
   if (!process.env.BASEURL) {

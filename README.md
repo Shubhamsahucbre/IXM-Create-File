@@ -80,6 +80,12 @@ Given request
 
 Note that JSON values can reference keywords as values, see the [keywords section](#Reserved keywords).
 
+`Given form field {word} = {json}` or `Given form field {word} = {file}` or `Given form field {word} = {}`
+Allows to set the body of upcoming API callin in FormData format, using respectively:
+- an inline JSON, for instance `Given form field space = {"propertyKey": "mapSpaceCrossRefId", "propertyValues": ["2100ROSS-17TH-AMBER"]}`
+- a reference to a fixture file (supported extensions: json|txt|xlsx|png|jpg), stored in src/fixtures or a subfolder , for instance `Given form field image = myImage.png`
+- a fixed string value or reference, for instance `Given form field id = space.id`
+
 `Given path {word}`
 
 Allows to update url by concatenating a path to url. Useful for instance if previous query retrieved a list and you want to query the nth item in the list.
@@ -207,6 +213,5 @@ Returns the start of the day in ISO string format for the date provided (also in
 Offset parameter can be used to start after x hours.
 
 ### Future
-- [ ] support for form submission
 - [ ] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
 - [ ] support for EMS / RS: pending multi resource providers support in Host, due with Planon deliverable

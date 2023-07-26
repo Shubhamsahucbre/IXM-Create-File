@@ -21,9 +21,9 @@ setDefaultTimeout(20 * 1000);
 // Override default cucumber world
 setWorldConstructor(TestDataMemory);
 
-const debug = (...msg: unknown[]) => {
+const debug = (world: TestDataMemory, msg: string) => {
   if (process.env.DEBUG) {
-    console.debug(...msg);
+    world.log(msg);
   }
 };
 
@@ -57,14 +57,14 @@ Given('url {string}', function (this: TestDataMemory, url: string) {
       evalVariable(this, substitutionValue) as string,
     );
   });
-  debug(`url: ${newUrl}`);
+  debug(this, `url: ${newUrl}`);
   this.url = newUrl;
 });
 
 Given(
   'request {json}',
   function (this: TestDataMemory, payload: Record<string, unknown>) {
-    debug(`request json: `, payload);
+    debug(this, `request json: ` + JSON.stringify(payload));
     this.request = payload;
   },
 );
@@ -74,7 +74,7 @@ Given(
   function (this: TestDataMemory, payload: Record<string, unknown>) {
     const object = { ...payload };
     evalObject(this, payload, object, '');
-    debug(`request fixture: `, object);
+    debug(this, `request fixture: ` + JSON.stringify(object));
     this.request = object;
   },
 );
@@ -88,11 +88,11 @@ Given('request', function (this: TestDataMemory, payload: unknown) {
     payload.raw().forEach(([key, value]) => {
       set(object, key, evalVariable(this, value));
     });
-    debug(`request datatable: `, object);
+    debug(this, `request datatable: ` + JSON.stringify(object));
   } else {
     const parsedPayload = JSON.parse(payload as string) as unknown;
     evalObject(this, parsedPayload, object, '');
-    debug(`request docstrings: `, object);
+    debug(this, `request docstrings: ` + JSON.stringify(object));
   }
   this.request = object;
 });
@@ -105,13 +105,13 @@ Given('path {word}', function (this: TestDataMemory, path: string) {
   if (path.startsWith('response')) {
     newPath = extractFromResponse<string>(this.response?.data, path);
   } else if (path.startsWith('request')) {
-    newPath = extractFromRequest<string>(this.request?.data, path);
+    newPath = extractFromRequest<string>(this.request, path);
   } else if (this.check(path)) {
     newPath = this.load(path);
   }
   const separator = this.url?.endsWith('/') ? '' : '/';
   const newUrl = this.url + separator + newPath;
-  debug(`path: ${newUrl}`);
+  debug(this, `path: ${newUrl}`);
   this.url = newUrl;
 });
 
@@ -128,7 +128,52 @@ Given(
       const newValue = envValue || value;
       this.headers[key] = String(newValue);
     });
-    debug(`headers: `, this.headers);
+    debug(this, `headers: ` + JSON.stringify(this.headers));
+  },
+);
+
+Given(
+  'form field {word} = {json}',
+  function (this: TestDataMemory, fieldName: string, fieldValue: unknown) {
+    if (!(this.request instanceof FormData)) {
+      this.request = new FormData();
+    }
+    debug(this, `formField ${fieldName}: ` + JSON.stringify(fieldValue));
+    this.request.set(fieldName, JSON.stringify(fieldValue));
+  },
+);
+
+Given(
+  'form field {word} = {file}',
+  function (this: TestDataMemory, fieldName: string, fieldValue: File) {
+    if (!(this.request instanceof FormData)) {
+      this.request = new FormData();
+    }
+    debug(this, `formField ${fieldName}: file ` + fieldValue.name);
+    this.request.set(fieldName, fieldValue, fieldValue.name);
+  },
+);
+
+Given(
+  'form field {word} = {}',
+  function (this: TestDataMemory, fieldName: string, fieldValue: string) {
+    if (!(this.request instanceof FormData)) {
+      this.request = new FormData();
+    }
+    let final;
+    try {
+      // Test if def is json
+      final = JSON.parse(fieldValue) as unknown;
+    } catch (e) {
+      final = evalVariable(this, fieldValue);
+    }
+    const value =
+      Array.isArray(final) || (final && typeof final === 'object')
+        ? JSON.stringify(final)
+        : `${final as string | number | boolean}`;
+
+    debug(this, `formField ${fieldName}: ` + value);
+    this.request.set(fieldName, value);
   },
 );
 
@@ -159,12 +204,9 @@ Given(
       // Test if def is json
       final = JSON.parse(evaluateString) as unknown;
     } catch (e) {
-      // nothing to do
-    }
-    if (!final) {
       final = evalVariable(this, evaluateString);
     }
-    debug(`def ${variableName}: `, final);
+    debug(this, `def ${variableName}: ` + JSON.stringify(final));
 
     assert.ok(final, `Evaluate def ${variableName}`);
     this.save(variableName, final);
@@ -227,7 +269,10 @@ When(
         method: method.toUpperCase(),
         headers,
       });
-      debug(`method ${method} response: `, this.response?.data);
+      debug(
+        this,
+        `method ${method} response: ` + JSON.stringify(this.response?.data),
+      );
     }
   },
 );
