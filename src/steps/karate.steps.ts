@@ -185,7 +185,7 @@ Given(
       `npm`,
       [
         'run',
-        'reusableTest',
+        'testReusable',
         `'${this.serialize()}'`,
         `"tests/features/**/${featureName}.feature"`,
       ],

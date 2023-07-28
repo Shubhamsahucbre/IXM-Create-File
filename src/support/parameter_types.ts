@@ -19,7 +19,7 @@ const getFileList = (dirName: string) => {
 
   for (const item of items) {
     if (item.isDirectory()) {
-      files = [...files, ...getFileList(`${dirName}/${item.name}`)];
+      files = [...files, ...getFileList(path.join(dirName, item.name))];
     } else {
       files.push([dirName, item.name]);
     }
@@ -29,7 +29,9 @@ const getFileList = (dirName: string) => {
 };
 
 const findFile = (fileName: string) => {
-  const filePath = path.resolve(__dirname, `../../tests/fixtures/`);
+  const filePath = path.resolve(
+    path.join(__dirname, '..', '..', 'tests', 'fixtures'),
+  );
   const files = getFileList(filePath);
   const file = files.find((f) => f[1] === fileName);
   if (!file) {
@@ -37,7 +39,7 @@ const findFile = (fileName: string) => {
       `Could not find file/fixture ${fileName} under folder /tests/fixtures`,
     );
   }
-  return file;
+  return path.join(...file);
 };
 
 /**
@@ -48,7 +50,7 @@ defineParameterType({
   regexp: /[a-zA-Z0-9]+\.json/,
   transformer: (fileName) => {
     const filePath = findFile(fileName);
-    const json = fs.readFileSync(filePath.join('/'), 'utf8');
+    const json = fs.readFileSync(filePath, 'utf8');
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return JSON.parse(json);
   },
@@ -61,7 +63,7 @@ defineParameterType({
   name: 'file',
   regexp: /[a-zA-Z0-9]+\.(json|txt|xlsx|png|jpg)/,
   transformer: (fileName) => {
-    const filePath = findFile(fileName).join('/');
+    const filePath = findFile(fileName);
     const blob = new Blob([fs.readFileSync(filePath)], {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call
       type: `${lookup(filePath)}`,

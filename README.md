@@ -157,7 +157,7 @@ For both sides of the matcher, we can use reserved keywords.
 
 For right hand side of matcher,we also have a few matching rules that can replace actual values
 - "#notnull": property key is present and a value is set
-- "#notnull": property key is present and the value is null
+- "#null": property key is present and the value is null
 - "#date": property key is present and the value is an ISO 8601 date string 
 - "#string": property key is present and the value is a string 
 - "#boolean": property key is present and the value is a boolean  

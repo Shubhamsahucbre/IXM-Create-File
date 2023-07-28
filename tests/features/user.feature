@@ -1,6 +1,7 @@
 Feature: User service
   User service feature
 
+  @azure
   Scenario: lookup user from authorization token
     App initializes by looking up current user based on his auth token
 
