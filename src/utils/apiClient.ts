@@ -5,19 +5,6 @@
  */
 import { getToken } from './authentication';
 
-class ApiError extends Error {
-  status?: number;
-  url?: string;
-
-  // eslint-disable-next-line camelcase
-  constructor(error: string, status?: number, url?: string) {
-    // eslint-disable-next-line camelcase
-    super(error);
-    this.url = url;
-    this.status = status;
-  }
-}
-
 const TIMEOUT = 60_000;
 
 /**
@@ -46,8 +33,6 @@ const addHostHeaders = (
  * @private processes and format api response
  */
 const processResponse = async <T>(
-  method = '',
-  url: string,
   response: Response,
 ): Promise<Response & { data?: T }> => {
   if (response.ok) {
@@ -59,23 +44,16 @@ const processResponse = async <T>(
       console.error(e);
     }
     return res;
-  } else {
-    let error;
-    try {
-      error = await response.text();
-      error = ((JSON.parse(error) as Record<string, unknown>).message ??
-        error) as string;
-    } catch {
-      // Do nothing
-    }
-    return Promise.reject(
-      new ApiError(
-        `${method} ${url} - ${error ?? 'Unknown API error'}`,
-        response.status,
-        url,
-      ),
-    );
   }
+  const res = response.clone() as Response & { data?: T };
+  let body = '';
+  try {
+    body = await response.clone().text();
+    if (body) res.data = (await response.json()) as T;
+  } catch (e) {
+    res.data = body as T;
+  }
+  return res;
 };
 
 /**
@@ -109,13 +87,13 @@ export const query = async <T>(
 
   // Add headers
   const newHeaders: Record<string, unknown> = {
-    ...headers,
     'api-version':
       urlOrPath.startsWith('/space') ||
       urlOrPath.startsWith('/tag') ||
       urlOrPath.startsWith('/device')
         ? '2.0'
         : '1.0',
+    ...headers,
   };
   if (!(body instanceof FormData)) {
     newHeaders['content-type'] = 'application/json';
@@ -153,5 +131,5 @@ export const query = async <T>(
   });
   clearTimeout(timer);
 
-  return processResponse<T>(config.method, url, response);
+  return processResponse<T>(response);
 };

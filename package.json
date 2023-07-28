@@ -46,11 +46,10 @@
   "scripts": {
     "lint": "cross-env NODE_OPTIONS='--max_old_space_size=4096' eslint --output-file eslint_report.json --format json \"src/**/*.{js,jsx,json,ts,tsx,html,md}\"",
     "postinstall": "husky install",
-    "reusableTest": "npx cucumber-js --profile feature --tags @reusable",
-    "test": "npx cucumber-js \"tests/features/**/*.feature\"",
-    "testByTags": "npx cucumber-js \"tests/features/**/*.feature\" --tags",
-    "testBySteps": "npx cucumber-js \"tests/features/**/*.feature\" --format usage",
-    "testDebug": "cross-env DEBUG=true npx cucumber-js \"tests/features/**/*.feature\" --tags",
+    "test": "npx cucumber-js --tags",
+    "testCode": "npx cucumber-js --profile selfTest",
+    "testDebug": "cross-env DEBUG=true npx cucumber-js --tags",
+    "testReusable": "npx cucumber-js --profile feature --tags @reusable --world-parameters",
     "verify": "lint-staged && tsc --noEmit"
   },
   "engines": {

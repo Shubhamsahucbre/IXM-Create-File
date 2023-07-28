@@ -30,7 +30,7 @@ As a result, users do not have to know about programming to write tests, but you
 - open a terminal in VSCode and run `npm install` to install dependencies
 
 To run tests:
-- `npm run testByTags "@abc or @xyz"`: run tests by tag names
+- `npm run test "@abc or @xyz"` or `npm run test @abc @xyz`: run tests by tag names
 - `npm run testDebug @toDebug`: run tests with verbose messages
 
 After each test run, test reports will be created in the `reports` folder.
@@ -48,7 +48,7 @@ This framework uses Cucumber for tests:
 
 `Given url {string}`
 
-Allows to set a url before querying it. It supports substitution variables, using `#(<keyword>)#` as delimiter. See the [keywords section](#Reserved keywords).
+Allows to set a url before querying it. It supports substitution variables, using `#(<keyword>)#` as delimiter. See the (keywords section)[#Reserved keywords].
 
 The url can be either:
 - a fully qualified url such as `https://google/com/api/`
@@ -158,6 +158,7 @@ For both sides of the matcher, we can use reserved keywords.
 For right hand side of matcher,we also have a few matching rules that can replace actual values
 - "#notnull": property key is present and a value is set
 - "#notnull": property key is present and the value is null
+- "#date": property key is present and the value is an ISO 8601 date string 
 - "#string": property key is present and the value is a string 
 - "#boolean": property key is present and the value is a boolean  
 - "#array": property key is present and the value is an array  
@@ -213,5 +214,6 @@ Returns the start of the day in ISO string format for the date provided (also in
 Offset parameter can be used to start after x hours.
 
 ### Future
+- [ ] Add scheduled / onDemand runner in GH action
 - [ ] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
 - [ ] support for EMS / RS: pending multi resource providers support in Host, due with Planon deliverable

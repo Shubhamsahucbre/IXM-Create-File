@@ -44,10 +44,10 @@ export const getToken = () =>
     const now = new Date();
     now.setMinutes(now.getMinutes() + 2);
 
-    if (!process.env.USERNAME || !process.env.PASSWORD) {
-      reject('Missing env variables USERNAME or PASSWORD');
+    if (!process.env.AZURE_USERNAME || !process.env.AZURE_PASSWORD) {
+      reject('Missing env variables AZURE_USERNAME or AZURE_PASSWORD');
     }
-    const { USERNAME = '', PASSWORD = '' } = process.env;
+    const { AZURE_USERNAME = '', AZURE_PASSWORD = '' } = process.env;
     let tokenStore = getTokenStore();
 
     // Token still valid for 2mn
@@ -73,8 +73,8 @@ export const getToken = () =>
     } else {
       return authenticationContext.acquireTokenWithUsernamePassword(
         RESOURCE, //00000003-0000-0000-c000-000000000000',
-        USERNAME,
-        PASSWORD,
+        AZURE_USERNAME,
+        AZURE_PASSWORD,
         CLIENTID,
         (error, res) => {
           if (!res || error) return reject(error);

@@ -24,6 +24,7 @@ setWorldConstructor(TestDataMemory);
 const debug = (world: TestDataMemory, msg: string) => {
   if (process.env.DEBUG) {
     world.log(msg);
+    console.log(msg);
   }
 };
 
@@ -180,11 +181,19 @@ Given(
 Given(
   'call feature {word}.feature',
   function (this: TestDataMemory, featureName: string) {
-    const { status, stdout } = spawnSync(`npm`, [
-      'run',
-      'reusableTest',
-      `"tests/features/**/${featureName}.feature"`,
-    ]);
+    const { status, stdout, stderr } = spawnSync(
+      `npm`,
+      [
+        'run',
+        'reusableTest',
+        `'${this.serialize()}'`,
+        `"tests/features/**/${featureName}.feature"`,
+      ],
+      { shell: true },
+    );
+    debug(this, `Feature call status: ${status}`);
+    debug(this, `Stdout: ${stdout.toString()}`);
+    debug(this, `Stderr: ${stderr.toString()}`);
 
     if (status !== 0) {
       throw new Error(stdout.toString());
@@ -292,6 +301,13 @@ const compareValues = (source: any, target: any) => {
     assert.ok(target, `"${target}" is not defined or is null`);
   } else if (source === '#null') {
     assert.ok(target === null, `"${target}" is not null`);
+  } else if (source === '#date') {
+    assert.ok(
+      (target as string).match(
+        /(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))/,
+      ),
+      `"${target}" is not a date string`,
+    );
   } else if (typeof source === 'string' && source.startsWith('#regexp ')) {
     const regexp = source.replace('#regexp ', '');
     assert.ok(
@@ -484,7 +500,7 @@ function looseCompareResponse(
     jsonOrStringOrDatatable.trim().startsWith('{') &&
     jsonOrStringOrDatatable.trim().endsWith('}')
   ) {
-    compareValues(JSON.parse(jsonOrStringOrDatatable), res);
+    compareObjects(JSON.parse(jsonOrStringOrDatatable), res);
   } else {
     compareValues(jsonOrStringOrDatatable, res);
   }

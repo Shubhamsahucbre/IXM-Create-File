@@ -7,13 +7,27 @@
       "progress-bar"
     ],
     "formatOptions": { "snippetInterface": "async-await" },
+    "paths": ["tests/features/**/*.feature"],
     "publishQuiet": true,
     "require": ["src/support/*.ts", "src/steps/**/*.ts", "src/hooks/**/*.ts"],
     "requireModule": ["ts-node/register"]
   },
   "feature": {
-    "format": ["summary"],
+    "format": ["progress"],
     "formatOptions": { "snippetInterface": "async-await" },
+    "publishQuiet": true,
+    "require": ["src/support/*.ts", "src/steps/**/*.ts", "src/hooks/**/*.ts"],
+    "requireModule": ["ts-node/register"]
+  },
+  "selfTest": {
+    "format": [
+      "html:reports/index.html",
+      "json:reports/cucumber-report.json",
+      "junit:reports/cucumber-report.xml",
+      "progress-bar"
+    ],
+    "formatOptions": { "snippetInterface": "async-await" },
+    "paths": ["src/tests/**/*.feature"],
     "publishQuiet": true,
     "require": ["src/support/*.ts", "src/steps/**/*.ts", "src/hooks/**/*.ts"],
     "requireModule": ["ts-node/register"]

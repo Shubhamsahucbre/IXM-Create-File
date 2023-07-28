@@ -6,7 +6,7 @@
  * @author yann.combarnous@cbre.com
  */
 
-import { World } from '@cucumber/cucumber';
+import { World, IWorldOptions } from '@cucumber/cucumber';
 import { addMinutes, addHours, startOfDay, endOfDay } from 'date-fns';
 import { roundToPreviousQuarter, roundToNextQuarter } from '../utils/date';
 
@@ -41,10 +41,52 @@ export class TestDataMemory extends World {
       ).toISOString(),
   };
 
-  constructor(options: any) {
+  constructor(options: IWorldOptions<Record<string, unknown>>) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     super(options);
-    this.memory = new Map();
+    this.memory = new Map<string, unknown>();
+    const { parameters } = options;
+    // If calling another feature, the previous world is serialized, so de-serialize it
+    if (parameters) {
+      Object.keys(parameters).forEach((key) => {
+        switch (key) {
+          case 'url':
+            this.url = parameters[key] as string;
+            break;
+          case 'request':
+            this.request = parameters[key] as
+              | Record<string, unknown>
+              | FormData;
+            break;
+          case 'response':
+            this.response = parameters[key] as Response & { data?: unknown };
+            break;
+          case 'method':
+            this.method = parameters[key] as 'get' | 'post' | 'put' | 'delete';
+            break;
+          case 'headers':
+            this.headers = parameters[key] as Record<string, string>;
+            break;
+          default:
+            this.save(key, parameters[key]);
+        }
+      });
+    }
+  }
+
+  /**
+   * Serializes world to pass as inline parameter when calling feature from a step
+   * @returns serialized world
+   */
+  serialize(): string {
+    const parameters = {} as Record<string, unknown>;
+    ['url', 'request', 'response', 'method', 'headers'].forEach((key) => {
+      parameters[key] = this[key as keyof this];
+    });
+    this.memory.forEach((value, key) => {
+      parameters[key] = value;
+    });
+    return JSON.stringify(parameters);
   }
 
   /**
