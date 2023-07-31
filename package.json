@@ -49,7 +49,6 @@
     "test": "npx cucumber-js --tags",
     "testCode": "npx cucumber-js --profile selfTest",
     "testDebug": "cross-env DEBUG=true npx cucumber-js --tags",
-    "testReusable": "npx cucumber-js --profile feature --tags @reusable --world-parameters",
     "verify": "lint-staged && tsc --noEmit"
   },
   "engines": {

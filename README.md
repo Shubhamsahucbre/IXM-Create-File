@@ -30,7 +30,7 @@ As a result, users do not have to know about programming to write tests, but you
 - open a terminal in VSCode and run `npm install` to install dependencies
 
 To run tests:
-- `npm run test "@abc or @xyz"` or `npm run test @abc @xyz`: run tests by tag names
+- `npm run test "@abc or @xyz"` or `npm run test "@abc"`: run tests by tag names
 - `npm run testDebug @toDebug`: run tests with verbose messages
 
 After each test run, test reports will be created in the `reports` folder.

@@ -14,7 +14,7 @@ import set from 'lodash/set';
 import { query } from '../utils/apiClient';
 import { waitXSeconds } from '../utils/date';
 import assert from 'node:assert';
-import { spawnSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 
 // Override default timetout, to have time to authenticate
 setDefaultTimeout(20 * 1000);
@@ -181,22 +181,19 @@ Given(
 Given(
   'call feature {word}.feature',
   function (this: TestDataMemory, featureName: string) {
-    const { status, stdout, stderr } = spawnSync(
-      `npm`,
-      [
-        'run',
-        'testReusable',
-        `'${this.serialize()}'`,
-        `"tests/features/**/${featureName}.feature"`,
-      ],
-      { shell: true },
-    );
-    debug(this, `Feature call status: ${status}`);
-    debug(this, `Stdout: ${stdout.toString()}`);
-    debug(this, `Stderr: ${stderr.toString()}`);
-
-    if (status !== 0) {
-      throw new Error(stdout.toString());
+    try {
+      execSync(
+        'npx cucumber-js --profile feature --tags "@reusable" "' +
+          this.serialize() +
+          '" "tests/features/**/' +
+          featureName +
+          '.feature"',
+        { env: process.env, stdio: 'inherit' },
+      );
+    } catch (e) {
+      throw new Error(
+        `Failed to call feature from file "${featureName}.feature": `,
+      );
     }
   },
 );
@@ -271,6 +268,7 @@ When(
           },
         );
       }
+      debug(this, `method ${method} on : ` + this.url);
     } else {
       const headers = { ...this.headers };
       this.response = await query(this.url, {
