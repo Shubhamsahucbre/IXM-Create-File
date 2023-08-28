@@ -213,6 +213,12 @@ Returns the start of the day in ISO string format for the date provided (also in
 
 Offset parameter can be used to start after x hours.
 
+### Re-usability
+
+There are several options for DRY:
+1- inside a feature file, one may use the Gherkin `Background` keyword to run a sequence of action before each scenario in the file
+2- to re-use the same action sequence accross different feature files, use the action `Given call feature {word}.feature`. This action interact with the current scenario's state, so it gets for instance the url set previously in current scenario, and may set for instance a new value for response.
+
 ### Future
 - [ ] Add scheduled / onDemand runner in GH action
 - [ ] add google authentication and choose provider (https://github.com/googleapis/google-auth-library-nodejs/issues/916) and https://developers.google.com/identity/protocols/oauth2/service-account#delegate-domain-wide-authority
