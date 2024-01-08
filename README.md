@@ -97,6 +97,10 @@ Example: Given path response[0].id
 
 Allows to set the headers. We only support inline JSON, as most headers are set automatically for Host.
 
+A value for a header can come from environment variable, simply by using a string with `process.env.<env_variable_name>`
+
+Example: Given headers {"Authorization":"process.env.PLANON_AUTH"}
+
 #### `Given def {word} = {}`
 
 Allows to define a custom variable for later use as substitution variable.
@@ -190,6 +194,7 @@ Example: date.now() returns 2023-07-20T12:30:00.000Z
 
 __options__ 
 An optional object with the following optional properties:
+- dateOnly: whether we should return just the date part of the string, for instance `2023-12-25`
 - decimals: the number of milliseconds decimals in date, default to 3 (ISO)
 
 #### `addMinutes(numberOfMinutes)`

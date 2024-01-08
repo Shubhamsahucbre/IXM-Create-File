@@ -18,11 +18,14 @@ export class TestDataMemory extends World {
   public method?: 'get' | 'post' | 'put' | 'delete';
   public headers: Record<string, string> = {};
   public date = {
-    now: (props?: { decimals: number }) => {
-      const { decimals = 3 } = props ?? {};
+    now: (props?: { dateOnly?: boolean; decimals: number }) => {
+      const { dateOnly, decimals = 3 } = props ?? {};
       const [date] = roundToPreviousQuarter(new Date())
         .toISOString()
         .split('.');
+      if (dateOnly) {
+        return date.split('T')[0];
+      }
       if (decimals === 0) {
         return date + 'Z';
       }

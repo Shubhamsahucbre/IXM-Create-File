@@ -512,5 +512,7 @@ Then('match {} == {json}', looseCompareResponse);
 
 Then('match {} == {string}', looseCompareResponse);
 
+Then('match {} == {int}', looseCompareResponse);
+
 // Compare to Cucumber Datatable
 Then('match {} ==', looseCompareResponse);
