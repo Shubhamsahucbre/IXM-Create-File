@@ -46,7 +46,7 @@ This framework uses Cucumber for tests:
 
 ### Syntax
 
-`Given url {string}`
+#### `Given url {string}`
 
 Allows to set a url before querying it. It supports substitution variables, using `#(<keyword>)#` as delimiter. See the (keywords section)[#Reserved keywords].
 
@@ -56,7 +56,7 @@ The url can be either:
 
 Example: Given url '/space/#(spaceId)#', using a user-defined keyword called "spaceId.
 
-`Given request {json}` or `Given request {fixture}` or `Given request`
+#### `Given request {json}` or `Given request {fixture}` or `Given request`
 
 Allows to set the body of upcoming API call, using respectively:
 - an inline JSON, for instance `Given request {"propertyKey": "mapSpaceCrossRefId", "propertyValues": ["2100ROSS-17TH-AMBER"]}`
@@ -80,41 +80,42 @@ Given request
 
 Note that JSON values can reference keywords as values, see the [keywords section](#Reserved keywords).
 
-`Given form field {word} = {json}` or `Given form field {word} = {file}` or `Given form field {word} = {}`
+#### `Given form field {word} = {json}` or `Given form field {word} = {file}` or `Given form field {word} = {}`
+
 Allows to set the body of upcoming API callin in FormData format, using respectively:
 - an inline JSON, for instance `Given form field space = {"propertyKey": "mapSpaceCrossRefId", "propertyValues": ["2100ROSS-17TH-AMBER"]}`
 - a reference to a fixture file (supported extensions: json|txt|xlsx|png|jpg), stored in src/fixtures or a subfolder , for instance `Given form field image = myImage.png`
 - a fixed string value or reference, for instance `Given form field id = space.id`
 
-`Given path {word}`
+#### `Given path {word}`
 
 Allows to update url by concatenating a path to url. Useful for instance if previous query retrieved a list and you want to query the nth item in the list.
 
 Example: Given path response[0].id
 
-`Given headers {json}`
+#### `Given headers {json}`
 
 Allows to set the headers. We only support inline JSON, as most headers are set automatically for Host.
 
-`Given def {word} = {}`
+#### `Given def {word} = {}`
 
 Allows to define a custom variable for later use as substitution variable.
 
 Example: Given def space = response[0]
 
-`Given call feature {word}.feature`
+#### `Given call feature {word}.feature`
 
 Allows to re-use features in a scenario, for instance cleanup of backend database, or often used sequence.
 
 Example: Given call feature cleanup.feature
 
-`When wait for {int} seconds`
+#### `When wait for {int} seconds`
 
 Wait for X seconds, may be useful when API triggers async processes in background, for instance:
 - when we update sensor values, it may take a couple of seconds from API acknowledgement to Eventbus and Redis update (async process)
 - when we update a booking event, it may also take some time to get desk/room booking status, as rules are processed asynchronuously by backend
 
-`When method {word}`
+#### `When method {word}`
 
 Triggers the API call, must be one of get/put/post/delete.
 
@@ -128,7 +129,7 @@ Check on status.
 
 Example: Then status 200
 
-`Then match {} == {json}` or `Then match {} == {fixture}` or `Then match {} == {string}` or `Then match {} ==`
+#### `Then match {} == {json}` or `Then match {} == {fixture}` or `Then match {} == {string}` or `Then match {} ==`
 
 Matchers to compare result of API call to static or dynamic values. Note that the comparison is not a deep equal -we only match the properties present in the right hand side of the matcher-.
 
@@ -181,7 +182,7 @@ For right hand side of matcher,we also have a few matching rules that can replac
 
 The date helper object provides several functions.
 
-`now(options)`
+#### `now(options)`
 
 Returns the current datetime, in ISO string format, rounded to closest previous quarter.
 
@@ -191,23 +192,23 @@ __options__
 An optional object with the following optional properties:
 - decimals: the number of milliseconds decimals in date, default to 3 (ISO)
 
-`addMinutes(numberOfMinutes)`
+#### `addMinutes(numberOfMinutes)`
 
 Returns the current time, augmented by the number of minutes, rounded to closest next quarter.
 
 Example: date.addMinutes(15) returns 2023-07-20T12:45:00.000Z
 
-`addHours(numberOfHours)`
+#### `addHours(numberOfHours)`
 
 Returns the current time, augmented by the number of hours, rounded to closest next quarter.
 
 Example: date.addHours(25) returns 2023-07-20T14:30:00.000Z
 
-`endOfDay(date)`
+#### `endOfDay(date)`
 
 Returns the end of the day in ISO string format for the date provided (also in ISO string format). If no date is provided as parameter, it uses current day in system timezone.
 
-`startOfDay(offsetHours = 0, date?: string)`
+#### `startOfDay(offsetHours = 0, date?: string)`
 
 Returns the start of the day in ISO string format for the date provided (also in ISO string format). If no date is provided as parameter, it uses current day in system timezone.
 
