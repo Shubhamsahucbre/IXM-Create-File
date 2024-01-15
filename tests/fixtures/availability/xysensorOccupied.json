@@ -1,0 +1,18 @@
+{
+  "Id": "asd",
+  "Type": "Occupancy",
+  "CustomerId": "ANY_CUSTOMER",
+  "Created": "date.now({decimals: 7})",
+  "Sent": "date.now({decimals: 7})",
+ 
+  "Data": [
+    {
+      "FloorSpaceId": "hardwareId",
+      "OccupancyStatus": "CurrentlyOccupied",
+      "Headcount": 1,
+      "CollectedDate": "date.now({decimals: 0})",
+      "OccupancyStatusChangeDate": "date.now({decimals: 0})",
+      "PreviousOccupancyStatus": "Free"
+    }
+  ]
+}

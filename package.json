@@ -46,9 +46,9 @@
   "scripts": {
     "lint": "cross-env NODE_OPTIONS='--max_old_space_size=4096' eslint --output-file eslint_report.json --format json \"src/**/*.{js,jsx,json,ts,tsx,html,md}\"",
     "postinstall": "husky install",
-    "test": "npx cucumber-js --tags",
-    "testCode": "npx cucumber-js --profile selfTest",
-    "testDebug": "cross-env DEBUG=true npx cucumber-js --tags",
+    "test": "npx cucumber-js --exit --tags",
+    "testCode": "npx cucumber-js --exit --profile selfTest",
+    "testDebug": "cross-env DEBUG=true npx cucumber-js --exit --tags",
     "verify": "lint-staged && tsc --noEmit"
   },
   "engines": {

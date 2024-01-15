@@ -1,0 +1,28 @@
+{
+  "id": "ccbef9ce-321f-4c2d-a34d-1d9b381bc32b",
+  "contentUrl": "",
+  "customerId": "3310d814-0e32-46ba-90d8-140e3216ba81",
+  "deliveryType": null,
+  "imageName": null,
+  "imageUrl": {
+    "imageDownloadUrl": "https://hostcontentrepodev.blob.core.windows.net/articlecontainer/1ce25077f4f2923dbc83369cadc83854.jpeg"
+  },
+  "isPublished": null,
+  "richTextContent": null,
+  "subTitle": "sub API Test 2",
+  "title": "Test API 2",
+  "sbsId": null,
+  "featured": false,
+  "auditInfo": {
+    "createdBy": null,
+    "createDate": null,
+    "lastModifiedBy": "Host.Test@cbre.com",
+    "lastModifiedDate": "1656672615293"
+  },
+  
+  "authorName": "Host.Test@cbre.com",
+  "startDate": "2022-08-10T18:30:00.000Z",
+  "endDate": "2022-08-10T18:30:00.000Z",
+  "order": null,
+  "htmlContent": "<p>93b06755-0b99-485b-b914-842913065954</p>"
+}

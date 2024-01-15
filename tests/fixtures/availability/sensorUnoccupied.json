@@ -4,6 +4,7 @@
   "CustomerId": "ANY_CUSTOMER",
   "Created": "date.now({decimals: 7})",
   "Sent": "date.now({decimals: 7})",
+
   "Data": [
     {
       "FloorSpaceId": "hardwareId",

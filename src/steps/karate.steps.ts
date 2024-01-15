@@ -10,7 +10,6 @@ import {
 import { TestDataMemory } from '../utils/customWorld';
 import get from 'lodash/get';
 import set from 'lodash/set';
-//import set from 'lodash/set';
 import { query } from '../utils/apiClient';
 import { waitXSeconds } from '../utils/date';
 import assert from 'node:assert';
@@ -154,27 +153,27 @@ Given(
     this.request.set(fieldName, fieldValue, fieldValue.name);
   },
 );
-
 Given(
-  'form field {word} = {}',
-  function (this: TestDataMemory, fieldName: string, fieldValue: string) {
+  'form field {word}',
+  function (this: TestDataMemory, fieldName: string, payload: unknown) {
+    const object = {} as Record<string, unknown>;
     if (!(this.request instanceof FormData)) {
       this.request = new FormData();
     }
-    let final;
-    try {
-      // Test if def is json
-      final = JSON.parse(fieldValue) as unknown;
-    } catch (e) {
-      final = evalVariable(this, fieldValue);
+    if (!payload) {
+      throw new Error(`form field should be added as datatable or docStrings`);
     }
-    const value =
-      Array.isArray(final) || (final && typeof final === 'object')
-        ? JSON.stringify(final)
-        : `${final as string | number | boolean}`;
-
-    debug(this, `formField ${fieldName}: ` + value);
-    this.request.set(fieldName, value);
+    if (payload instanceof DataTable) {
+      payload.raw().forEach(([key, value]) => {
+        set(object, key, evalVariable(this, value));
+      });
+      debug(this, `request datatable: ` + JSON.stringify(object));
+    } else {
+      const parsedPayload = JSON.parse(payload as string) as unknown;
+      evalObject(this, parsedPayload, object, '');
+      debug(this, `request docstrings: ` + JSON.stringify(object));
+    }
+    this.request.set(fieldName, JSON.stringify(object));
   },
 );
 
@@ -213,7 +212,6 @@ Given(
       final = evalVariable(this, evaluateString);
     }
     debug(this, `def ${variableName}: ` + JSON.stringify(final));
-
     assert.ok(final, `Evaluate def ${variableName}`);
     this.save(variableName, final);
   },
@@ -237,6 +235,7 @@ When(
       throw new Error('Missing url: you should set url before this step');
     }
     const body = this.request;
+
     if (method === 'put' || method === 'post') {
       if (!this.request) {
         throw new Error(

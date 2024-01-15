@@ -124,6 +124,7 @@ export const query = async <T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT);
 
+  console.log(config.method + ' ' + url);
   // Fetch api response
   const response = await fetch(url, {
     signal: controller.signal,
