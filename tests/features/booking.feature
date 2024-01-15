@@ -28,7 +28,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
@@ -59,7 +59,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
@@ -92,7 +92,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
@@ -115,7 +115,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
 
     When method delete
@@ -144,7 +144,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
@@ -169,7 +169,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
 
     When method delete
@@ -198,7 +198,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
@@ -225,7 +225,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
 
     When method delete
@@ -254,7 +254,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
@@ -280,7 +280,7 @@ Feature: Booking service
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
 
     When method delete
@@ -309,7 +309,7 @@ Scenario: Validate the Endbooking for a current happening booking
     And match response ==
       | startTime               | request.startTime     | 
       | endTime                 | request.endTime       | 
-      | organizer.email.address | ap_svc_HostApp_test@cbre.com    |
+      | organizer.email.address | Host.Test@cbre.com    |
       | organizer.email.name    | #notnull              |
     Given url 'https://graph.microsoft.com/v1.0/me/events/'
     Given path response.id
