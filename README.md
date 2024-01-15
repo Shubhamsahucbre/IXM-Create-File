@@ -1,5 +1,7 @@
 # Host API regression testing suite
 
+SEE LAST TEST RUNS RESULT AT https://solid-adventure-n141n4y.pages.github.io/ .
+
 This is the BDD repo for doing regression testing on Host APIs.
 
 It uses CucumberJS, and a syntax inspired by [Karate](https://github.com/karatelabs/karate).
