@@ -82,12 +82,27 @@ Given request
 
 Note that JSON values can reference keywords as values, see the [keywords section](#Reserved keywords).
 
-#### `Given form field {word} = {json}` or `Given form field {word} = {file}` or `Given form field {word} = {}`
+#### `Given form field {word} = {json}` or `Given form field {word} = {file}` or `Given form field {word}`
 
 Allows to set the body of upcoming API callin in FormData format, using respectively:
 - an inline JSON, for instance `Given form field space = {"propertyKey": "mapSpaceCrossRefId", "propertyValues": ["2100ROSS-17TH-AMBER"]}`
 - a reference to a fixture file (supported extensions: json|txt|xlsx|png|jpg), stored in src/fixtures or a subfolder , for instance `Given form field image = myImage.png`
-- a fixed string value or reference, for instance `Given form field id = space.id`
+- a docStrings, for instance
+```
+Given form field property
+"""
+  {
+    "propertyKey": "mapSpaceCrossRefId", 
+    "propertyValues": ["2100ROSS-17TH-AMBER"]
+  }
+"""
+```
+- a dataTable, for instance
+```
+Given form field property
+  | propertyKey       |   mapSpaceCrossRefId |
+  | propertyValues[0] |  2100ROSS-17TH-AMBER |
+```
 
 #### `Given path {word}`
 
