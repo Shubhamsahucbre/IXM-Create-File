@@ -7,7 +7,7 @@
   "dependencies": {
     "adal-node": "0.2.4",
     "date-fns": "3.3.0",
-    "googleapis": "130.0.0",
+    "googleapis": "131.0.0",
     "lodash": "4.17.21"
   },
   "devDependencies": {
