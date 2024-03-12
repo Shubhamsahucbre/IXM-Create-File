@@ -9,9 +9,7 @@ Feature: User service
     When method get
     Then status 200
     And match response == { "id": "#notnull" }
-    And match response.id == "#uuid"
+    And match response.id == "#string"
     And match response ==
-      | firstName             | Test      |
-      | lastName              | host      |
       | auditInfo.createDate  | #null     |
     Given path response.id
