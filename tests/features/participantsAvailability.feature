@@ -1,7 +1,7 @@
 Feature: Participants service
 Find Participants Availability For Specific Period.
 
-  @participantAvail @regression1
+  @participantAvail @regression
   Scenario Outline: Validate the participants availability for Specific Period.
 
     Given url '/booking/participantsavailability'
@@ -31,7 +31,7 @@ Find Participants Availability For Specific Period.
       | scheduleInterval                   |
       | 30     |
 
-    @participantAvail @regression1
+    @participantAvail @regression
     Scenario Outline: Validate the user availability for Specific Period.
   
       Given url '/booking/usersavailability'
@@ -52,7 +52,7 @@ Find Participants Availability For Specific Period.
         | scheduleInterval                   |
         | 30     |
 
-    @participantAvail @regression1
+    @participantAvail @regression
     Scenario: Validate the recommended people for the booking
 
       Given url '/booking/recommendedpeople'
@@ -63,7 +63,7 @@ Find Participants Availability For Specific Period.
       And match response.[0].email == "#string"
       And match response.[0].id == "#uuid"
 
-    @participantAvail @regression1
+    @participantAvail @regression
     Scenario Outline: Validate the participants availability service with invalid request.
 
       Given url '/booking/participantsavailability'
@@ -80,7 +80,7 @@ Find Participants Availability For Specific Period.
         | scheduleInterval                   |
         | 30     |
 
-    @participantAvail @regression1
+    @participantAvail @regression
     Scenario Outline: Validate the user availability for Specific Period.
   
       Given url '/booking/usersavailability'

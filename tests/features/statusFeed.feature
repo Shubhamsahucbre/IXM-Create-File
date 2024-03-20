@@ -1,7 +1,7 @@
 Feature: Status Feed service
 All status feed APi's will be consumed through this service. The availability of spaces based of different inputs will be consumed through mobile applications. The status feed API's will find the availabilities of different booking adapters based on headers via booking service. The user can perform only read operation as per requirement with the help of HOST platform
 
-  @statusFeed @regression1
+  @statusFeed @regression
   Scenario Outline: Validate the Find Status Feed of spacetype - Room By using Floor Space Ids
     Validate the status feed of the spacetype Room on the floor by using the space Ids
 
@@ -23,7 +23,7 @@ All status feed APi's will be consumed through this service. The availability of
       | Floor     | Room     | afa6b0a3-7890-4f3d-a6b0-a378901f3d1c     |
 
 
-    @statusFeed @regression1
+    @statusFeed @regression
     Scenario Outline: Validate the Find Status Feed of spacetype - Desk By using Floor Space Ids
       Validate the status feed of the spacetype WorkArea on the floor by using the space Ids
   
@@ -45,7 +45,7 @@ All status feed APi's will be consumed through this service. The availability of
         | Floor     | Desk     | 638f4a37-8616-419e-8f4a-378616319eb2     |
 
 
-    @statusFeed @regression1
+    @statusFeed @regression
     Scenario Outline: Validate the the status feed for a Desk of a Desk Area on the floor
       Validate the status feed of a Desk of a DeskArea on the floor
   
@@ -68,7 +68,7 @@ All status feed APi's will be consumed through this service. The availability of
         | DeskArea     | a89d15b1-8129-4e63-9d15-b181291e63be     | Desk     | cfaf6fc7-2619-46db-af6f-c7261916db65     | true     | true     |
 
 
-      @statusFeed @regression1
+      @statusFeed @regression
       Scenario Outline: Validate the the status feed for a Conference Room of a floor by using spaceIds
         Validate the status feed of a Conference Room on the floor
     
@@ -91,7 +91,7 @@ All status feed APi's will be consumed through this service. The availability of
           | Floor     | b2b2dbdd-e4e2-4a1e-b2db-dde4e2fa1ee6     | Room     | afa6b0a3-7890-4f3d-a6b0-a378901f3d1c     | true     | true     |
 
 
-      @statusFeed @regression1
+      @statusFeed @regression
       Scenario Outline: Validate the the status feed for a Conference Room of a floor by using spaceIds
         Validate the status feed of a Conference Room on the floor
     
@@ -114,7 +114,7 @@ All status feed APi's will be consumed through this service. The availability of
           | Floor     | b2b2dbdd-e4e2-4a1e-b2db-dde4e2fa1ee6     | Room     | afa6b0a3-7890-4f3d-a6b0-a378901f3d1c     | true     | true     |
 
       
-    @statusFeed @regression1
+    @statusFeed @regression
     Scenario Outline: Validate the the status feed for a Desk with invalid spaceIds
       Validate the status feed of a Desk of a DeskArea on the floor with invalid spaceIds
   
@@ -133,7 +133,7 @@ All status feed APi's will be consumed through this service. The availability of
         | parentType                   |spaceIds                   |spaceType                   |parentId                   |compact                   |isFullAvailability                   |
         | DeskArea     | a89d15b1-8129-4e63-9d15-b181291e63b1e     | Desk     | cfaf6fc7-2619-46db-af6f-c7261916db65     | true     | true     |
 
-      @statusFeed @regression1
+      @statusFeed @regression
       Scenario Outline: Validate the the status feed response when the spaceType is invalid
         Validate the status feed of a invalid spacetype of a DeskArea on the floor
     
