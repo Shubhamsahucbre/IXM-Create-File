@@ -515,3 +515,19 @@ Then('match {} == {int}', looseCompareResponse);
 
 // Compare to Cucumber Datatable
 Then('match {} ==', looseCompareResponse);
+
+When(
+  'I randomize the building request for "buildingName", "mapSpaeXRefId" field',
+  function () {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    this.request.name = 'building' + Math.floor(Math.random() * 9999999);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    this.request.space.mapSpaceXRefId =
+      'TEST-BUILDING' + Math.floor(Math.random() * 9999999);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    this.request.mapSpaceXRefId =
+      'TEST-BUILDING' + Math.floor(Math.random() * 9999999);
+
+    console.log(JSON.stringify(this.request));
+  },
+);
