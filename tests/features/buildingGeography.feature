@@ -227,3 +227,142 @@ All geographical location API's will exposed from this service. Geographical inf
     When wait for 2 seconds
     Then status 200
     And match response == "#array"
+
+  @buildingGeography @regression
+  Scenario Outline: validate a scenario creating duplicated Country
+    Validate the whether we are able to Create duplicated country
+  
+    Given url '/building/country'
+    Given request
+    | name   | <name>                  |
+    | mobilePrefix   | <mobilePrefix>                  |
+    | isoCode   | <isoCode>                  |
+    | currencyName   | <currencyName>                  |
+    | currencyCode   | <currencyCode>                  |
+    When method post
+    When wait for 2 seconds
+    Then status 201
+    Given url '/building/country'
+    Given request
+    | name   | <name>                  |
+    | mobilePrefix   | <mobilePrefix>                  |
+    | isoCode   | <isoCode>                  |
+    | currencyName   | <currencyName>                  |
+    | currencyCode   | <currencyCode>                  |
+    When method post
+    When wait for 2 seconds
+    Then status 500
+
+    Examples: 
+    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
+    | TestCountryD3                   | +99                   | 009                   | GSK                   | *                   |
+  
+
+  @buildingGeography @regression
+  Scenario Outline: validate whether we are able to create a state
+    Validate the whether we are able to Create state for a country
+  
+    Given url '/building/country'
+    Given request
+    | name   | <name>                  |
+    | mobilePrefix   | <mobilePrefix>                  |
+    | isoCode   | <isoCode>                  |
+    | currencyName   | <currencyName>                  |
+    | currencyCode   | <currencyCode>                  |
+    When method post
+    When wait for 2 seconds
+    Then status 201
+    And def countrysId = response.id
+
+    Given url '/building/country/${countrysId}/state'
+    Given request {"countryId": "${countrysId}", "name": "<stateName>", "code": "<code>"}
+
+    When method post
+    When wait for 2 seconds
+    Then status 201
+    And match response.countryId == "${countrysId}"
+    Given url '/building/country/${countrysId}/state'
+    And path response.id
+    When method delete
+    When wait for 2 seconds
+    Then status 204
+
+    Given url '/building/country'
+    And path ${countrysId}
+    When method delete
+    When wait for 2 seconds
+    Then status 204
+
+    Given url '/building/country'
+    And path ${countrysId}
+    When method options
+    When wait for 2 seconds
+    Then status 204
+
+    Given url '/building/country'
+    And path ${countrysId}
+    Given request {}
+    When method get
+    When wait for 2 seconds
+    Then status 200
+
+    Examples: 
+    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | stateName                   | code                   |
+    | TestCountryS44                   | +99                   | 009                   | GSK                   | *                   | TestStateSD01                   | 142091                   |
+
+  @buildingGeography @regression
+  Scenario Outline: validate whether we are able to delete a state for a country
+    Validate the whether we are able to delete a state for a country
+  
+    Given url '/building/country'
+    Given request
+    | name   | <name>                  |
+    | mobilePrefix   | <mobilePrefix>                  |
+    | isoCode   | <isoCode>                  |
+    | currencyName   | <currencyName>                  |
+    | currencyCode   | <currencyCode>                  |
+    When method post
+    When wait for 2 seconds
+    Then status 201
+    And def countrysId = response.id
+
+    Given url '/building/country/${countrysId}/state'
+    Given request {"countryId": "${countrysId}", "name": "<stateName>", "code": "<code>"}
+    When method post
+    When wait for 2 seconds
+    Then status 201
+    And match response.countryId == "${countrysId}"
+    And def stateId = response.id
+    And def countryId = response.countryId
+
+
+    Given url '/building/country/${countrysId}/state'
+    And path response.id
+    When method delete
+    When wait for 2 seconds
+    Then status 204
+
+    Given url '/building/country'
+    And path ${countryId}
+    And path '/state'
+    And path ${stateId}
+    Given request {}
+    When method get
+    When wait for 2 seconds
+    Then status 404
+
+    Given url '/building/country'
+    And path ${countrysId}
+    When method get
+    When wait for 2 seconds
+    Then status 200
+
+    Given url '/building/country'
+    And path ${countrysId}
+    When method delete
+    When wait for 2 seconds
+    Then status 204
+    Examples: 
+    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | stateName                   | code                   | stateName1                   | code1                   |
+    | TestCountryU99                   | +99                   | 009                   | GSK                   | *                   | TestStateZ901                   | Z112091                   | UpdatedTestStateZD01                   | UZ12091                   |
+
