@@ -25,6 +25,6 @@ jobs:
           configurationFile: renovate.json
           token: 'x-access-token:${{ steps.get_token.outputs.app_token }}'
         env:
-          LOG_LEVEL: 'debug'
+          LOG_LEVEL: 'info'
           RENOVATE_DRY_RUN: null
           RENOVATE_REPOSITORIES: ## TO CHANGE ##
