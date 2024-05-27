@@ -9,7 +9,7 @@ import * as dotenv from 'dotenv';
 dotenv.config();
 
 const CLIENTID = 'abce679a-06c1-4ec7-8f11-3f396d860fc2';
-const AUTHORITY = `https://login.microsoftonline.com/cbre.onmicrosoft.com/`;
+const AUTHORITY = 'https://login.microsoftonline.com/cbre.onmicrosoft.com/';
 const RESOURCE = 'https://graph.microsoft.com';
 
 /**
@@ -70,17 +70,16 @@ export const getToken = () =>
           return resolve(tokenStore.accessToken);
         },
       );
-    } else {
-      return authenticationContext.acquireTokenWithUsernamePassword(
-        RESOURCE, //00000003-0000-0000-c000-000000000000',
-        AZURE_USERNAME,
-        AZURE_PASSWORD,
-        CLIENTID,
-        (error, res) => {
-          if (!res || error) return reject(error);
-          tokenStore = setTokenStore(res as TokenResponse);
-          return resolve(tokenStore.accessToken);
-        },
-      );
     }
+    return authenticationContext.acquireTokenWithUsernamePassword(
+      RESOURCE, //00000003-0000-0000-c000-000000000000',
+      AZURE_USERNAME,
+      AZURE_PASSWORD,
+      CLIENTID,
+      (error, res) => {
+        if (!res || error) return reject(error);
+        tokenStore = setTokenStore(res as TokenResponse);
+        return resolve(tokenStore.accessToken);
+      },
+    );
   });

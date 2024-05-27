@@ -32,7 +32,7 @@ const auth = new google.auth.JWT({
 });
 
 // Fetches access token on behalf of impersonated user
-auth.authorize(function (error, tokens) {
+auth.authorize((error, tokens) => {
   console.log(tokens);
   if (error) {
     console.log(error);

@@ -64,7 +64,7 @@ Given('url {string}', function (this: TestDataMemory, url: string) {
 Given(
   'request {json}',
   function (this: TestDataMemory, payload: Record<string, unknown>) {
-    debug(this, `request json: ` + JSON.stringify(payload));
+    debug(this, `request json: ${JSON.stringify(payload)}`);
     this.request = payload;
   },
 );
@@ -74,7 +74,7 @@ Given(
   function (this: TestDataMemory, payload: Record<string, unknown>) {
     const object = { ...payload };
     evalObject(this, payload, object, '');
-    debug(this, `request fixture: ` + JSON.stringify(object));
+    debug(this, `request fixture: ${JSON.stringify(object)}`);
     this.request = object;
   },
 );
@@ -82,17 +82,17 @@ Given(
 Given('request', function (this: TestDataMemory, payload: unknown) {
   const object = {} as Record<string, unknown>;
   if (!payload) {
-    throw new Error(`request should be added as datatable or docStrings`);
+    throw new Error('request should be added as datatable or docStrings');
   }
   if (payload instanceof DataTable) {
     payload.raw().forEach(([key, value]) => {
       set(object, key, evalVariable(this, value));
     });
-    debug(this, `request datatable: ` + JSON.stringify(object));
+    debug(this, `request datatable: ${JSON.stringify(object)}`);
   } else {
     const parsedPayload = JSON.parse(payload as string) as unknown;
     evalObject(this, parsedPayload, object, '');
-    debug(this, `request docstrings: ` + JSON.stringify(object));
+    debug(this, `request docstrings: ${JSON.stringify(object)}`);
   }
   this.request = object;
 });
@@ -128,7 +128,7 @@ Given(
       const newValue = envValue || value;
       this.headers[key] = String(newValue);
     });
-    debug(this, `headers: ` + JSON.stringify(this.headers));
+    debug(this, `headers: ${JSON.stringify(this.headers)}`);
   },
 );
 
@@ -138,7 +138,7 @@ Given(
     if (!(this.request instanceof FormData)) {
       this.request = new FormData();
     }
-    debug(this, `formField ${fieldName}: ` + JSON.stringify(fieldValue));
+    debug(this, `formField ${fieldName}: ${JSON.stringify(fieldValue)}`);
     this.request.set(fieldName, JSON.stringify(fieldValue));
   },
 );
@@ -149,7 +149,7 @@ Given(
     if (!(this.request instanceof FormData)) {
       this.request = new FormData();
     }
-    debug(this, `formField ${fieldName}: file ` + fieldValue.name);
+    debug(this, `formField ${fieldName}: file ${fieldValue.name}`);
     this.request.set(fieldName, fieldValue, fieldValue.name);
   },
 );
@@ -161,17 +161,17 @@ Given(
       this.request = new FormData();
     }
     if (!payload) {
-      throw new Error(`form field should be added as datatable or docStrings`);
+      throw new Error('form field should be added as datatable or docStrings');
     }
     if (payload instanceof DataTable) {
       payload.raw().forEach(([key, value]) => {
         set(object, key, evalVariable(this, value));
       });
-      debug(this, `request datatable: ` + JSON.stringify(object));
+      debug(this, `request datatable: ${JSON.stringify(object)}`);
     } else {
       const parsedPayload = JSON.parse(payload as string) as unknown;
       evalObject(this, parsedPayload, object, '');
-      debug(this, `request docstrings: ` + JSON.stringify(object));
+      debug(this, `request docstrings: ${JSON.stringify(object)}`);
     }
     this.request.set(fieldName, JSON.stringify(object));
   },
@@ -182,11 +182,7 @@ Given(
   function (this: TestDataMemory, featureName: string) {
     try {
       execSync(
-        'npx cucumber-js --profile feature --tags "@reusable" "' +
-          this.serialize() +
-          '" "tests/features/**/' +
-          featureName +
-          '.feature"',
+        `npx cucumber-js --profile feature --tags "@reusable" "${this.serialize()}" "tests/features/**/${featureName}.feature"`,
         { env: process.env, stdio: 'inherit' },
       );
     } catch (e) {
@@ -204,14 +200,14 @@ Given(
     variableName: string,
     evaluateString: string,
   ) {
-    let final;
+    let final: unknown;
     try {
       // Test if def is json
       final = JSON.parse(evaluateString) as unknown;
     } catch (e) {
       final = evalVariable(this, evaluateString);
     }
-    debug(this, `def ${variableName}: ` + JSON.stringify(final));
+    debug(this, `def ${variableName}: ${JSON.stringify(final)}`);
     assert.ok(final, `Evaluate def ${variableName}`);
     this.save(variableName, final);
   },
@@ -267,7 +263,7 @@ When(
           },
         );
       }
-      debug(this, `method ${method} on : ` + this.url);
+      debug(this, `method ${method} on : ${this.url}`);
     } else {
       const headers = { ...this.headers };
       this.response = await query(this.url, {
@@ -277,7 +273,7 @@ When(
       });
       debug(
         this,
-        `method ${method} response: ` + JSON.stringify(this.response?.data),
+        `method ${method} response: ${JSON.stringify(this.response?.data)}`,
       );
     }
   },
@@ -343,14 +339,14 @@ const compareValues = (source: any, target: any) => {
 const compareObjects = (source: any, target: any, path = '') => {
   if (Array.isArray(source)) {
     source.forEach((el, index) => {
-      compareObjects(el, (target as unknown[])[index], path + `[${index}]`);
+      compareObjects(el, (target as unknown[])[index], `${path}[${index}]`);
     });
   } else {
     Object.keys(source as Record<string, unknown>).forEach((key) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       if (source[key] && typeof source[key] === 'object') {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        compareObjects(source[key], target[key], path + `.${key}`);
+        compareObjects(source[key], target[key], `${path}.${key}`);
       } else {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         compareValues(source[key], target[key]);
@@ -368,7 +364,7 @@ const evalObject = (
 ) => {
   if (Array.isArray(fragment)) {
     fragment.forEach((el, index) => {
-      evalObject(dataMemory, el, source, path + `[${index}]`);
+      evalObject(dataMemory, el, source, `${path}[${index}]`);
     });
   } else {
     Object.keys(fragment as Record<string, unknown>).forEach((key) => {
@@ -379,12 +375,12 @@ const evalObject = (
           // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           fragment[key],
           source,
-          path ? path + `.${key}` : key,
+          path ? `${path}.${key}` : key,
         );
       } else {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
         const val = evalVariable(dataMemory, fragment[key]);
-        set(source, path ? path + `.${key}` : key, val);
+        set(source, path ? `${path}.${key}` : key, val);
       }
     });
   }
@@ -411,53 +407,53 @@ const evalVariable = (
     }
     // If the matcher contains response, then fetch data from response
     return extractFromResponse(dataMemory.response?.data, variable);
-  } else if (variable.startsWith('request')) {
+  }
+  if (variable.startsWith('request')) {
     // Variable references request
     if (!dataMemory.request) {
       throw new Error('Missing request: you should call api before this step');
     }
     // If the matcher contains response, then fetch data from response
     return extractFromRequest(dataMemory.request, variable);
-  } else if (variable.startsWith('date.')) {
+  }
+  if (variable.startsWith('date.')) {
     // Variable references a date
 
-    // eslint-disable-next-line no-eval
-    return eval('dataMemory.' + variable);
-  } else {
-    // Looks into the custom world for the variable
-    const dotIndex = variable.indexOf('.');
-    const bracketIndex = variable.indexOf('[');
-    const spaceIndex = variable.indexOf(' ');
-    if ((dotIndex > 0 || bracketIndex > 0) && spaceIndex < 0) {
-      // We need to fetch deep into the value using an xpath
-      if (dotIndex > 0 && bracketIndex > 0) {
-        if (dotIndex < bracketIndex) {
-          const [m, ...rest] = variable.split('.');
-          if (!dataMemory.check(m)) {
-            return variable;
-          }
-          return get(dataMemory.load(m), rest.join('.'));
-        } else {
-          const [m, ...rest] = variable.split('[');
-          if (!dataMemory.check(m)) {
-            return variable;
-          }
-          return get(dataMemory.load(m), rest.join('['));
+    //biome-ignore lint: use eval for user input
+    return eval(`dataMemory.${variable}`);
+  }
+
+  // Looks into the custom world for the variable
+  const dotIndex = variable.indexOf('.');
+  const bracketIndex = variable.indexOf('[');
+  const spaceIndex = variable.indexOf(' ');
+  if ((dotIndex > 0 || bracketIndex > 0) && spaceIndex < 0) {
+    // We need to fetch deep into the value using an xpath
+    if (dotIndex > 0 && bracketIndex > 0) {
+      if (dotIndex < bracketIndex) {
+        const [m, ...rest] = variable.split('.');
+        if (!dataMemory.check(m)) {
+          return variable;
         }
+        return get(dataMemory.load(m), rest.join('.'));
       }
-      const separator = dotIndex > 0 ? '.' : '[';
-      const [m, ...rest] = variable.split(separator);
+      const [m, ...rest] = variable.split('[');
       if (!dataMemory.check(m)) {
         return variable;
       }
-      return get(dataMemory.load(m), rest.join(separator));
-    } else {
-      try {
-        return dataMemory.load(variable);
-      } catch (e) {
-        return variable;
-      }
+      return get(dataMemory.load(m), rest.join('['));
     }
+    const separator = dotIndex > 0 ? '.' : '[';
+    const [m, ...rest] = variable.split(separator);
+    if (!dataMemory.check(m)) {
+      return variable;
+    }
+    return get(dataMemory.load(m), rest.join(separator));
+  }
+  try {
+    return dataMemory.load(variable);
+  } catch (e) {
+    return variable;
   }
 };
 
@@ -520,13 +516,15 @@ When(
   'I randomize the building request for "buildingName", "mapSpaeXRefId" field',
   function () {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    this.request.name = 'building' + Math.floor(Math.random() * 9999999);
+    this.request.name = `building${Math.floor(Math.random() * 9999999)}`;
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    this.request.space.mapSpaceXRefId =
-      'TEST-BUILDING' + Math.floor(Math.random() * 9999999);
+    this.request.space.mapSpaceXRefId = `TEST-BUILDING${Math.floor(
+      Math.random() * 9999999,
+    )}`;
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    this.request.mapSpaceXRefId =
-      'TEST-BUILDING' + Math.floor(Math.random() * 9999999);
+    this.request.mapSpaceXRefId = `TEST-BUILDING${Math.floor(
+      Math.random() * 9999999,
+    )}`;
 
     console.log(JSON.stringify(this.request));
   },

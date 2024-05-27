@@ -1,1 +1,13 @@
-{"startDate":"2023-11-20T18:09:41.389Z","endDate":"2023-11-22T18:09:41.000Z","title":"Test Article","subTitle":"Test Article","htmlContent":"<p>Test Articles</p>","imageUrl":{"imageDownloadUrl":"https://hostcontentrepodev.blob.core.windows.net/articlecontainer/578bb8567b5bed39f735c80043d12837.jpeg"},"sbsId":"83559b06-7981-4c38-ae49-9a5f68c58ee4","contentUrl":"","customerId":"3310d814-0e32-46ba-90d8-140e3216ba81"}
+{
+  "startDate": "2023-11-20T18:09:41.389Z",
+  "endDate": "2023-11-22T18:09:41.000Z",
+  "title": "Test Article",
+  "subTitle": "Test Article",
+  "htmlContent": "<p>Test Articles</p>",
+  "imageUrl": {
+    "imageDownloadUrl": "https://hostcontentrepodev.blob.core.windows.net/articlecontainer/578bb8567b5bed39f735c80043d12837.jpeg"
+  },
+  "sbsId": "83559b06-7981-4c38-ae49-9a5f68c58ee4",
+  "contentUrl": "",
+  "customerId": "3310d814-0e32-46ba-90d8-140e3216ba81"
+}

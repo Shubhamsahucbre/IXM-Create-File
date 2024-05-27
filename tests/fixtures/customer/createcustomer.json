@@ -1,19 +1,16 @@
 {
-    "invitationValueAddComment": null,
-    "org": null,
-    "iosDownloadLink": null,
-    "logoUrl": "https://hostcontentrepodev.blob.core.windows.net/nullcontainer/caed5e1a-20f1-4fa5-927c-254720d23ccd_blob",
-    "domainId": "f33419c5-6e34-4348-b419-c56e34c348aa",
-    "emailAddress": null,
-    "androidDownLoadlink": null,
-    "invitationEmailSubject": null,
-    "domain": [
-        "cbre.com",
-        "cbre.sg"
-    ],
-    
-    "name": "TEST_CBRE",
-    "venues": null,
-    "supportWebLink": null,
-    "locationShareInvitationContext": null
+  "invitationValueAddComment": null,
+  "org": null,
+  "iosDownloadLink": null,
+  "logoUrl": "https://hostcontentrepodev.blob.core.windows.net/nullcontainer/caed5e1a-20f1-4fa5-927c-254720d23ccd_blob",
+  "domainId": "f33419c5-6e34-4348-b419-c56e34c348aa",
+  "emailAddress": null,
+  "androidDownLoadlink": null,
+  "invitationEmailSubject": null,
+  "domain": ["cbre.com", "cbre.sg"],
+
+  "name": "TEST_CBRE",
+  "venues": null,
+  "supportWebLink": null,
+  "locationShareInvitationContext": null
 }

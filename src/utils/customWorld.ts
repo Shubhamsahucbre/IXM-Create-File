@@ -27,9 +27,9 @@ export class TestDataMemory extends World {
         return date.split('T')[0];
       }
       if (decimals === 0) {
-        return date + 'Z';
+        return `${date}Z`;
       }
-      return date + '.' + '0'.repeat(decimals) + 'Z';
+      return `${date}.${'0'.repeat(decimals)}Z`;
     },
     addHours: (hours: number) =>
       addHours(roundToNextQuarter(new Date()), hours).toISOString(),
