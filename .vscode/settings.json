@@ -27,5 +27,14 @@
   },
   "cucumberautocomplete.onTypeFormat": true,
   "cucumberautocomplete.gherkinDefinitionPart": "(Given|When|Then)\\(",
-  "cucumberautocomplete.stepRegExSymbol": "'"
+  "cucumberautocomplete.stepRegExSymbol": "'",
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  }
 }
