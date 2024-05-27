@@ -21,7 +21,7 @@
     "cross-env": "7.0.3",
     "cucumber-html-reporter": "7.1.1",
     "dotenv": "16.4.5",
-    "husky": "8.0.3",
+    "husky": "9.0.11",
     "lint-staged": "15.2.5",
     "mime-types": "2.1.35",
     "ts-node": "10.9.2",
@@ -39,7 +39,8 @@
   "repository": "https://github.com/cbre360/host-api-automation-framework.git",
   "scripts": {
     "lint": "cross-env NODE_OPTIONS='--max_old_space_size=4096' eslint --output-file eslint_report.json --format json \"src/**/*.{js,jsx,json,ts,tsx,html,md}\"",
-    "postinstall": "husky install",
+    "prepare": "husky",
+    "postinstall": "husky",
     "test": "npx cucumber-js --exit --tags",
     "testCode": "npx cucumber-js --exit --profile selfTest",
     "testDebug": "cross-env DEBUG=true npx cucumber-js --exit --tags",
