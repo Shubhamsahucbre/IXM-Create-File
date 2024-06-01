@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable max-depth */
 import {
   setDefaultTimeout,
@@ -526,6 +527,34 @@ When(
       Math.random() * 9999999,
     )}`;
 
+    console.log(JSON.stringify(this.request));
+  },
+);
+
+When(
+  'update the request with key {string} with value from variable {string}',
+  function (key, value) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+    let wasString = false;
+    // Convert request to JSON if it's not already
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    if (typeof this.request !== 'object') {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
+      this.request = JSON.parse(this.request);
+      wasString = true;
+    }
+
+    // Update the value in the request
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment
+    this.request[key] = value;
+
+    // Convert the request back to a string if it was originally a string
+    if (wasString) {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+      this.request = JSON.stringify(this.request);
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     console.log(JSON.stringify(this.request));
   },
 );

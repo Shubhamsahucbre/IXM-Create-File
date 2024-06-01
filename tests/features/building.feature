@@ -43,7 +43,11 @@ Scenario: Create Building
   And match response.buildingId == "#notnull"
   And match response.geographyIds == { "regionSpaceId": "#notnull","countrySpaceId": "#notnull", "stateSpaceId": "#notnull"}
   And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull"}
-
+  Given url '/building/'
+  And path response.id
+  When method delete
+  Then status 204
+  
 @building @regression
 Scenario: Find a Building by its ID
   Validate the whether we are able to find a building by ID
@@ -66,6 +70,11 @@ Scenario: Find a Building by its ID
   Then status 200
   And match response.geographyIds == { "regionSpaceId": "#notnull","countrySpaceId": "#notnull", "stateSpaceId": "#notnull"}
   And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull"}
+ 
+  Given url '/building/'
+  And path buildingId1
+  When method delete
+  Then status 204
 
 @building @regression
 Scenario: Delete a Building
