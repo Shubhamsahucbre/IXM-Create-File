@@ -558,3 +558,20 @@ When(
     console.log(JSON.stringify(this.request));
   },
 );
+
+When('I updated the request for {string} field', function (key: string) {
+  const replaceKeyValue = (obj: any, keyToReplace: string, newValue: any) => {
+    Object.keys(obj).forEach((k) => {
+      if (k === keyToReplace) {
+        obj[k] = newValue;
+      } else if (typeof obj[k] === 'object') {
+        replaceKeyValue(obj[k], keyToReplace, newValue);
+      }
+    });
+  };
+
+  const newValue = `${key}${Math.floor(Math.random() * 9999999)}`;
+  replaceKeyValue(this.request, key, newValue);
+
+  console.log(JSON.stringify(this.request));
+});
