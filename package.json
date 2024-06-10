@@ -11,13 +11,13 @@
     "lodash": "4.17.21"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.7.3",
+    "@biomejs/biome": "1.8.0",
     "@cucumber/cucumber": "10.8.0",
     "@cucumber/pretty-formatter": "1.0.1",
-    "@swc/core": "1.5.7",
+    "@swc/core": "1.5.25",
     "@swc/helpers": "0.5.11",
     "@types/mime-types": "2.1.4",
-    "@types/node": "20.12.12",
+    "@types/node": "20.14.2",
     "cross-env": "7.0.3",
     "cucumber-html-reporter": "7.1.1",
     "dotenv": "16.4.5",
