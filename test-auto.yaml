@@ -1,0 +1,48 @@
+name: Test and Publish Results
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: Choose an environment
+        options:
+        - dev
+        - qa
+        - uat
+      tag:
+        type: choice
+        description: Choose a tag
+        options:
+        - regression
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Restore npm cache
+        uses: actions/cache@v4
+        id: npm-cache
+        with:
+          path: |
+            node_modules
+          key: ${{ runner.os }}-npm-cache-folder-${{ hashFiles('**/package.json', '**/package-lock.json') }}
+      - name: Install dependencies 🔧 # This example project is built using npm and outputs the result to the 'build' folder. Replace with the commands required to build your project, or remove this step entirely if your site is pre-built.
+        run: npm install
+
+      - name:  Run tests 🔧 # This example project is built using npm and outputs the result to the 'build' folder. Replace with the commands required to build your project, or remove this step entirely if your site is pre-built.
+        run: npm run test "@${{ github.event.inputs.tag }}"
+        env:
+          BASEURL: https://api-${{ github.event.inputs.environment }}.cbrehost.com
+          AZURE_USERNAME: ${{ secrets.TEST_AZURE_USERNAME }}
+          AZURE_PASSWORD: ${{ secrets.TEST_AZURE_PASSWORD }}
+          SENSOR_WEBHOOK_API_KEY: ${{ secrets.TEST_SENSOR_WEBHOOK_API_KEY }}
+      - name: Deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./reports
