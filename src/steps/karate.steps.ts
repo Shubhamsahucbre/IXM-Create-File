@@ -575,3 +575,15 @@ When('I updated the request for {string} field', function (key: string) {
 
   console.log(JSON.stringify(this.request));
 });
+
+Given(
+  'I randomize the userGroup request for "name", "code" field',
+  function () {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    this.request.name = `TestEmployeeGroup${Math.floor(Math.random() * 9999999)}`;
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    this.request.code = this.request.name;
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    console.log(JSON.stringify(this.request));
+  },
+);

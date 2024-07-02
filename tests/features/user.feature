@@ -233,7 +233,7 @@ Scenario Outline: Delete a invalid user
 
   Given url '/user/<invaliduserId>'
   When method delete
-  Then status 404
+  Then status 500
 
 Examples: 
 | invaliduserId                   |

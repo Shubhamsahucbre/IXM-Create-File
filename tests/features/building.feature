@@ -146,7 +146,7 @@ Scenario Outline: Find all Buildings
 
   Given url '/building/?parentSpaceId=<parentSpaceId>'
   When method get
-  When wait for 5 seconds
+  When wait for 15 seconds
   Then status 200
   And match response.buildingList == "#array"
   

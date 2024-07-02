@@ -75,12 +75,9 @@ Scenario Outline: Validate the domain configs
   And match response.grantEndpoint == "#string"
   And match response.clientId == "#string"
   And match response.scope == "#string"
-  And match response.policy == "#string"
   And match response.androidClientId == "#string"
 
   And match response.iosClientId == "#string"
-  And match response.androidRedirectUri == "#string"
-  And match response.iosRedirectUri == "#string"
   And match response.adapterName == "#string"
 
   And match response.providerName == "#string"

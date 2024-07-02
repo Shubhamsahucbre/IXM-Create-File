@@ -6,12 +6,8 @@ All geographical location API's will exposed from this service. Geographical inf
     Validate the whether we are able to Create country
   
     Given url '/building/country'
-    Given request
-    | name   | <name>                  |
-    | mobilePrefix   | <mobilePrefix>                  |
-    | isoCode   | <isoCode>                  |
-    | currencyName   | <currencyName>                  |
-    | currencyCode   | <currencyCode>                  |
+    Given request { "name": "name", "mobilePrefix": "<mobilePrefix>", "isoCode": "<isoCode>", "currencyName": "<currencyName>", "currencyCode": "<currencyCode>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
@@ -19,7 +15,7 @@ All geographical location API's will exposed from this service. Geographical inf
     And match response.currencyName == "<currencyName>"
     And match response.isoCode == "<isoCode>"
     And match response.mobilePrefix == "<mobilePrefix>"
-    And match response.name == "<name>"
+    
     Given url '/building/country'
     And path response.id
     Given request {}
@@ -30,7 +26,7 @@ All geographical location API's will exposed from this service. Geographical inf
     And match response.currencyName == "<currencyName>"
     And match response.isoCode == "<isoCode>"
     And match response.mobilePrefix == "<mobilePrefix>"
-    And match response.name == "<name>"
+
     Given url '/building/country'
     And path response.id
     When method delete
@@ -38,8 +34,8 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 204
 
     Examples: 
-    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
-    | TestCountry13                   | +99                   | 009                   | GSK                   | *                   |
+    | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
+    | +99                   | 009                   | GSK                   | *                   |
 
   
   @buildingGeography @regression
@@ -47,12 +43,8 @@ All geographical location API's will exposed from this service. Geographical inf
     Validate the whether we are able to find country by Id
   
     Given url '/building/country'
-    Given request
-    | name   | <name>                  |
-    | mobilePrefix   | <mobilePrefix>                  |
-    | isoCode   | <isoCode>                  |
-    | currencyName   | <currencyName>                  |
-    | currencyCode   | <currencyCode>                  |
+    Given request { "name": "name", "mobilePrefix": "<mobilePrefix>", "isoCode": "<isoCode>", "currencyName": "<currencyName>", "currencyCode": "<currencyCode>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
@@ -67,7 +59,7 @@ All geographical location API's will exposed from this service. Geographical inf
     And match response.currencyName == "<currencyName>"
     And match response.isoCode == "<isoCode>"
     And match response.mobilePrefix == "<mobilePrefix>"
-    And match response.name == "<name>"
+
     Given url '/building/country'
     And path response.id
     When method delete
@@ -75,20 +67,16 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 204
 
     Examples: 
-    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
-    | TestCountry4                   | +99                   | 009                   | GSK                   | *                   |
+    | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
+    | +99                   | 009                   | GSK                   | *                   |
 
   @buildingGeography @regression
   Scenario Outline: Delete a Country By Id
     Validate the whether we are able to delete a country by Id
   
     Given url '/building/country'
-    Given request
-    | name   | <name>                  |
-    | mobilePrefix   | <mobilePrefix>                  |
-    | isoCode   | <isoCode>                  |
-    | currencyName   | <currencyName>                  |
-    | currencyCode   | <currencyCode>                  |
+    Given request { "name": "name", "mobilePrefix": "<mobilePrefix>", "isoCode": "<isoCode>", "currencyName": "<currencyName>", "currencyCode": "<currencyCode>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
@@ -96,7 +84,7 @@ All geographical location API's will exposed from this service. Geographical inf
     And match response.currencyName == "<currencyName>"
     And match response.isoCode == "<isoCode>"
     And match response.mobilePrefix == "<mobilePrefix>"
-    And match response.name == "<name>"
+
     Given url '/building/country'
     And path response.id
     When method delete
@@ -104,25 +92,23 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 204
 
     Examples: 
-    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
-    | TestCountry5                   | +99                   | 009                   | GSK                   | *                   |
+    | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
+    | +99                   | 009                   | GSK                   | *                   |
 
   @buildingGeography @regression
   Scenario Outline: Create a Timezone
     Validate the whether we are able to Create a timezone
   
     Given url '/building/timezone'
-    Given request
-    | displayName   | <displayName>                  |
-    | name   | <name>                  |
-    | gmtstandard   | <gmtstandard>                  |
+    Given request { "displayName": "<displayName>", "name": "name", "gmtstandard": "<gmtstandard>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
     And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull" }
     And match response.displayName == "<displayName>"
     And match response.gmtstandard == "<gmtstandard>"
-    And match response.name == "<name>"
+
     Given url '/building/timezone'
     And path response.id
     Given request {}
@@ -136,18 +122,16 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 204
 
     Examples: 
-    | displayName                   | name                   | gmtstandard                   |
-    | TestTimeZone                   | GSZONE                   | GMT-5                   |
+    | displayName                   | gmtstandard                   |
+    | TestTimeZone                   | GMT-5                   |
 
   @buildingGeography @regression
   Scenario Outline: Get a Timezone by Id
     Validate the whether we are able to get a timezone by Id
   
     Given url '/building/timezone'
-    Given request
-    | displayName   | <displayName>                  |
-    | name   | <name>                  |
-    | gmtstandard   | <gmtstandard>                  |
+    Given request { "displayName": "<displayName>", "name": "name", "gmtstandard": "<gmtstandard>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
@@ -159,7 +143,7 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 200
     And match response.displayName == "<displayName>"
     And match response.gmtstandard == "<gmtstandard>"
-    And match response.name == "<name>"
+
     Given url '/building/timezone'
     And path response.id
     When method delete
@@ -167,24 +151,22 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 204
 
     Examples: 
-    | displayName                   | name                   | gmtstandard                   |
-    | TestTimeZone                   | GSZONE                   | GMT-5                   |
+    | displayName                   | gmtstandard                   |
+    | TestTimeZone                   | GMT-5                   |
 
   @buildingGeography @regression
   Scenario Outline: Delete a Timezone by Id
     Validate the whether we are able to delete a timezone by Id
   
     Given url '/building/timezone'
-    Given request
-    | displayName   | <displayName>                  |
-    | name   | <name>                  |
-    | gmtstandard   | <gmtstandard>                  |
+    Given request { "displayName": "<displayName>", "name": "name", "gmtstandard": "<gmtstandard>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
     And match response.displayName == "<displayName>"
     And match response.gmtstandard == "<gmtstandard>"
-    And match response.name == "<name>"
+
     Given url '/building/timezone'
     And path response.id
     When method delete
@@ -192,8 +174,8 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 204
 
     Examples: 
-    | displayName                   | name                   | gmtstandard                   |
-    | TestTimeZone                   | GSZONE                   | GMT-5                   |
+    | displayName                   | gmtstandard                   |
+    | TestTimeZone                   | GMT-5                   |
 
   @buildingGeography @regression
   Scenario: Find all countries
@@ -233,18 +215,14 @@ All geographical location API's will exposed from this service. Geographical inf
     Validate the whether we are able to Create duplicated country
   
     Given url '/building/country'
-    Given request
-    | name   | <name>                  |
-    | mobilePrefix   | <mobilePrefix>                  |
-    | isoCode   | <isoCode>                  |
-    | currencyName   | <currencyName>                  |
-    | currencyCode   | <currencyCode>                  |
+    Given request { "name": "name", "mobilePrefix": "<mobilePrefix>", "isoCode": "<isoCode>", "currencyName": "<currencyName>", "currencyCode": "<currencyCode>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
     Given url '/building/country'
     Given request
-    | name   | <name>                  |
+    | name   | response.name                  |
     | mobilePrefix   | <mobilePrefix>                  |
     | isoCode   | <isoCode>                  |
     | currencyName   | <currencyName>                  |
@@ -254,8 +232,8 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 500
 
     Examples: 
-    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
-    | TestCountryD3                   | +99                   | 009                   | GSK                   | *                   |
+    | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | 
+    | +99                   | 009                   | GSK                   | *                   |
   
 
   @buildingGeography @regression
@@ -263,20 +241,16 @@ All geographical location API's will exposed from this service. Geographical inf
     Validate the whether we are able to Create state for a country
   
     Given url '/building/country'
-    Given request
-    | name   | <name>                  |
-    | mobilePrefix   | <mobilePrefix>                  |
-    | isoCode   | <isoCode>                  |
-    | currencyName   | <currencyName>                  |
-    | currencyCode   | <currencyCode>                  |
+    Given request { "name": "name", "mobilePrefix": "<mobilePrefix>", "isoCode": "<isoCode>", "currencyName": "<currencyName>", "currencyCode": "<currencyCode>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
     And def countrysId = response.id
 
     Given url '/building/country/${countrysId}/state'
-    Given request {"countryId": "${countrysId}", "name": "<stateName>", "code": "<code>"}
-
+    Given request {"countryId": "${countrysId}", "name": "stateName", "code": "<code>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
@@ -307,27 +281,24 @@ All geographical location API's will exposed from this service. Geographical inf
     Then status 200
 
     Examples: 
-    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | stateName                   | code                   |
-    | TestCountryS44                   | +99                   | 009                   | GSK                   | *                   | TestStateSD01                   | 142091                   |
+    | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | stateName                   | code                   |
+    | +99                   | 009                   | GSK                   | *                   | TestStateSD01                   | 142091                   |
 
   @buildingGeography @regression
   Scenario Outline: validate whether we are able to delete a state for a country
     Validate the whether we are able to delete a state for a country
   
     Given url '/building/country'
-    Given request
-    | name   | <name>                  |
-    | mobilePrefix   | <mobilePrefix>                  |
-    | isoCode   | <isoCode>                  |
-    | currencyName   | <currencyName>                  |
-    | currencyCode   | <currencyCode>                  |
+    Given request { "name": "name", "mobilePrefix": "<mobilePrefix>", "isoCode": "<isoCode>", "currencyName": "<currencyName>", "currencyCode": "<currencyCode>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
     And def countrysId = response.id
 
     Given url '/building/country/${countrysId}/state'
-    Given request {"countryId": "${countrysId}", "name": "<stateName>", "code": "<code>"}
+    Given request {"countryId": "${countrysId}", "name": "stateName", "code": "<code>"}
+    And I updated the request for "name" field
     When method post
     When wait for 2 seconds
     Then status 201
@@ -363,6 +334,6 @@ All geographical location API's will exposed from this service. Geographical inf
     When wait for 2 seconds
     Then status 204
     Examples: 
-    | name                   | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | stateName                   | code                   | stateName1                   | code1                   |
-    | TestCountryU99                   | +99                   | 009                   | GSK                   | *                   | TestStateZ901                   | Z112091                   | UpdatedTestStateZD01                   | UZ12091                   |
+    | mobilePrefix                   | isoCode                   | currencyName                   | currencyCode                   | stateName                   | code                   | stateName1                   | code1                   |
+    | +99                   | 009                   | GSK                   | *                   | TestStateZ901                   | Z112091                   | UpdatedTestStateZD01                   | UZ12091                   |
 
