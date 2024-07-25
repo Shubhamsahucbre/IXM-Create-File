@@ -69,7 +69,7 @@ All user group information will be exposed through these API's using this servic
 
       Given url '/building'
       And path response.buildingList[0].buildingId
-      And path /usergroup
+      And path usergroup
       Given request { "name": "name1", "code": "code"}
       And I randomize the request for "name" and "code" fields
       When method post
@@ -104,7 +104,7 @@ All user group information will be exposed through these API's using this servic
 
       Given url '/building'
       And path response.buildingList[0].buildingId
-      And path /usergroup
+      And path usergroup
       Given request { "name": "name1", "code": "code"}
       And I randomize the request for "name" and "code" fields
       When method post
