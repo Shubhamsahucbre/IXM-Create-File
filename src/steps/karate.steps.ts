@@ -24,7 +24,6 @@ setWorldConstructor(TestDataMemory);
 const debug = (world: TestDataMemory, msg: string) => {
   if (process.env.DEBUG) {
     world.log(msg);
-    console.log(msg);
   }
 };
 
@@ -527,7 +526,6 @@ When(
       Math.random() * 9999999,
     )}`;
 
-    console.log(JSON.stringify(this.request));
   },
 );
 
@@ -555,7 +553,6 @@ When(
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    console.log(JSON.stringify(this.request));
   },
 );
 
@@ -573,10 +570,9 @@ When('I updated the request for {string} field', function (key: string) {
   const newValue = `${key}${Math.floor(Math.random() * 9999999)}`;
   replaceKeyValue(this.request, key, newValue);
 
-  console.log(JSON.stringify(this.request));
 });
 
-Given('I randomize the userGroup request for {string} and {string} fields', function (field1: string, field2: string) {
+Given('I randomize the request for {string} and {string} fields', function (field1: string, field2: string) {
   // Generate a random value
   const randomValue = `TestValue${Math.floor(Math.random() * 9999999)}`;
   
@@ -589,7 +585,6 @@ Given('I randomize the userGroup request for {string} and {string} fields', func
   
   // Log the updated request object
   // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  console.log(JSON.stringify(this.request));
 });
 
 When('I updated the request for {string} field prepended with {string}', function (key: string, string2: string) {
@@ -607,5 +602,20 @@ When('I updated the request for {string} field prepended with {string}', functio
   const newValue = `${string2}.${key.toUpperCase()}${Math.floor(Math.random() * 9999999)}`;
   replaceKeyValue(this.request, key, newValue);
 
-  console.log(JSON.stringify(this.request));
 });
+
+When(
+  'I updated the new request keys {string} and {string} with the values from the past response key {string} and {string}',
+  function (key1: string, key2: string, responseKey1: string, responseKey2: string) {
+    // Assuming `this.response` holds the last response object
+    // And `this.request` is the object for the new request
+
+    if (this.response) {
+      // Assign the value from the previous response to the new request keys
+      this.request[key1] = this.response.data[responseKey1];
+      this.request[key2] = this.response.data[responseKey2];
+    } else {
+      throw new Error('No previous response found');
+    }
+  },
+);

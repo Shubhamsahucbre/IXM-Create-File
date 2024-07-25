@@ -39,7 +39,7 @@ All user group information will be exposed through these API's using this servic
       
       Given url '/building/${buildingId}>/usergroup/'
       Given request { "name": "name1", "code": "code"}
-      And I randomize the userGroup request for "name" and "code" fields
+      And I randomize the request for "name" and "code" fields
       When method post
       When wait for 2 seconds
       Then status 201
@@ -71,7 +71,7 @@ All user group information will be exposed through these API's using this servic
       And path response.buildingList[0].buildingId
       And path /usergroup
       Given request { "name": "name1", "code": "code"}
-      And I randomize the userGroup request for "name" and "code" fields
+      And I randomize the request for "name" and "code" fields
       When method post
       When wait for 2 seconds
       Then status 201
@@ -106,7 +106,7 @@ All user group information will be exposed through these API's using this servic
       And path response.buildingList[0].buildingId
       And path /usergroup
       Given request { "name": "name1", "code": "code"}
-      And I randomize the userGroup request for "name" and "code" fields
+      And I randomize the request for "name" and "code" fields
       When method post
       When wait for 2 seconds
       Then status 201
@@ -120,7 +120,7 @@ All user group information will be exposed through these API's using this servic
       Given url '/building/${buildingId}/usergroup'
       And path response.id
       Given request { "name": "name1", "code": "code"}
-      And I randomize the userGroup request for "name" and "code" fields
+      And I randomize the request for "name" and "code" fields
       When method put
       Then status 200
       And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull" }
@@ -147,7 +147,7 @@ All user group information will be exposed through these API's using this servic
 
       Given url '/building/${buildingId}/usergroup'
       Given request { "name": "name1", "code": "code"}
-      And I randomize the userGroup request for "name" and "code" fields
+      And I randomize the request for "name" and "code" fields
       When method post
       When wait for 2 seconds
       Then status 201
