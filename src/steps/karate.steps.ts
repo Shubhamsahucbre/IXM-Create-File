@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable max-depth */
 import {
   setDefaultTimeout,
   setWorldConstructor,
@@ -124,7 +122,6 @@ Given(
         typeof value === 'string' &&
         value.startsWith('process.env') &&
         process.env[value.split('.').slice(-1)[0]];
-      // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
       const newValue = envValue || value;
       this.headers[key] = String(newValue);
     });
@@ -181,8 +178,9 @@ Given(
   'call feature {word}.feature',
   function (this: TestDataMemory, featureName: string) {
     try {
+      const namespace = this.namespace ?? 'host';
       execSync(
-        `npx cucumber-js --profile feature --tags "@reusable" "${this.serialize()}" "tests/features/**/${featureName}.feature"`,
+        `npx cucumber-js --profile feature --tags "@reusable" "${this.serialize()}" "tests/features/${namespace}/**/${featureName}.feature"`,
         { env: process.env, stdio: 'inherit' },
       );
     } catch (e) {
@@ -253,6 +251,7 @@ When(
           await query(
             this.url + separator + (obj as Record<string, string>).id,
             { method: 'DELETE' },
+            this,
           );
         }
       } else {
@@ -261,16 +260,21 @@ When(
           {
             method: 'DELETE',
           },
+          this,
         );
       }
       debug(this, `method ${method} on : ${this.url}`);
     } else {
       const headers = { ...this.headers };
-      this.response = await query(this.url, {
-        body,
-        method: method.toUpperCase(),
-        headers,
-      });
+      this.response = await query(
+        this.url,
+        {
+          body,
+          method: method.toUpperCase(),
+          headers,
+        },
+        this,
+      );
       debug(
         this,
         `method ${method} response: ${JSON.stringify(this.response?.data)}`,
@@ -343,12 +347,9 @@ const compareObjects = (source: any, target: any, path = '') => {
     });
   } else {
     Object.keys(source as Record<string, unknown>).forEach((key) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       if (source[key] && typeof source[key] === 'object') {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         compareObjects(source[key], target[key], `${path}.${key}`);
       } else {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         compareValues(source[key], target[key]);
       }
     });
@@ -368,17 +369,14 @@ const evalObject = (
     });
   } else {
     Object.keys(fragment as Record<string, unknown>).forEach((key) => {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       if (fragment[key] && typeof fragment[key] === 'object') {
         evalObject(
           dataMemory,
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
           fragment[key],
           source,
           path ? `${path}.${key}` : key,
         );
       } else {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
         const val = evalVariable(dataMemory, fragment[key]);
         set(source, path ? `${path}.${key}` : key, val);
       }
@@ -514,106 +512,102 @@ Then('match {} ==', looseCompareResponse);
 
 When(
   'I randomize the building request for "buildingName", "mapSpaeXRefId" field',
-  function () {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    this.request.name = `building${Math.floor(Math.random() * 9999999)}`;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    this.request.space.mapSpaceXRefId = `TEST-BUILDING${Math.floor(
-      Math.random() * 9999999,
-    )}`;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    this.request.mapSpaceXRefId = `TEST-BUILDING${Math.floor(
-      Math.random() * 9999999,
-    )}`;
-
+  function (this: TestDataMemory) {
+    if (
+      this.request &&
+      !(this.request instanceof FormData) &&
+      this.request.space
+    ) {
+      this.request.name = `building${Math.floor(Math.random() * 9999999)}`;
+      (this.request.space as Record<string, unknown>).mapSpaceXRefId =
+        `TEST-BUILDING${Math.floor(Math.random() * 9999999)}`;
+      this.request.mapSpaceXRefId = `TEST-BUILDING${Math.floor(
+        Math.random() * 9999999,
+      )}`;
+    }
   },
 );
 
 When(
-  'update the request with key {string} with value from variable {string}',
-  function (key, value) {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    let wasString = false;
-    // Convert request to JSON if it's not already
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    if (typeof this.request !== 'object') {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument
-      this.request = JSON.parse(this.request);
-      wasString = true;
-    }
+  'I updated the request for {string} field',
+  function (this: TestDataMemory, key: string) {
+    const replaceKeyValue = (obj: any, keyToReplace: string, newValue: any) => {
+      Object.keys(obj).forEach((k) => {
+        if (k === keyToReplace) {
+          obj[k] = newValue;
+        } else if (typeof obj[k] === 'object') {
+          replaceKeyValue(obj[k], keyToReplace, newValue);
+        }
+      });
+    };
 
-    // Update the value in the request
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment
-    this.request[key] = value;
-
-    // Convert the request back to a string if it was originally a string
-    if (wasString) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      this.request = JSON.stringify(this.request);
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    const newValue = `${key}${Math.floor(Math.random() * 9999999)}`;
+    replaceKeyValue(this.request, key, newValue);
   },
 );
 
-When('I updated the request for {string} field', function (key: string) {
-  const replaceKeyValue = (obj: any, keyToReplace: string, newValue: any) => {
-    Object.keys(obj).forEach((k) => {
-      if (k === keyToReplace) {
-        obj[k] = newValue;
-      } else if (typeof obj[k] === 'object') {
-        replaceKeyValue(obj[k], keyToReplace, newValue);
-      }
-    });
-  };
+Given(
+  'I randomize the request for {string} and {string} fields',
+  function (this: TestDataMemory, field1: string, field2: string) {
+    // Generate a random value
+    const randomValue = `TestValue${Math.floor(Math.random() * 9999999)}`;
 
-  const newValue = `${key}${Math.floor(Math.random() * 9999999)}`;
-  replaceKeyValue(this.request, key, newValue);
+    if (!(this.request instanceof FormData) && this.request) {
+      this.request[field1] = randomValue;
 
-});
+      // If field2 should have the same random value as field1
+      this.request[field2] = randomValue;
+    }
+  },
+);
 
-Given('I randomize the request for {string} and {string} fields', function (field1: string, field2: string) {
-  // Generate a random value
-  const randomValue = `TestValue${Math.floor(Math.random() * 9999999)}`;
-  
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  this.request[field1] = randomValue;
-  
-  // If field2 should have the same random value as field1
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-  this.request[field2] = randomValue;
-  
-  // Log the updated request object
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-});
+When(
+  'I updated the request for {string} field prepended with {string}',
+  function (this: TestDataMemory, key: string, string2: string) {
+    const replaceKeyValue = (obj: any, keyToReplace: string, newValue: any) => {
+      Object.keys(obj).forEach((k) => {
+        if (k === keyToReplace) {
+          obj[k] = newValue;
+        } else if (typeof obj[k] === 'object') {
+          replaceKeyValue(obj[k], keyToReplace, newValue);
+        }
+      });
+    };
 
-When('I updated the request for {string} field prepended with {string}', function (key: string, string2: string) {
-  const replaceKeyValue = (obj: any, keyToReplace: string, newValue: any) => {
-    Object.keys(obj).forEach((k) => {
-      if (k === keyToReplace) {
-        obj[k] = newValue;
-      } else if (typeof obj[k] === 'object') {
-        replaceKeyValue(obj[k], keyToReplace, newValue);
-      }
-    });
-  };
+    // Replace 'card' with string2 in the newValue
+    const newValue = `${string2}.${key.toUpperCase()}${Math.floor(Math.random() * 9999999)}`;
+    replaceKeyValue(this.request, key, newValue);
 
-  // Replace 'card' with string2 in the newValue
-  const newValue = `${string2}.${key.toUpperCase()}${Math.floor(Math.random() * 9999999)}`;
-  replaceKeyValue(this.request, key, newValue);
-
-});
+    console.log(JSON.stringify(this.request));
+  },
+);
 
 When(
   'I updated the new request keys {string} and {string} with the values from the past response key {string} and {string}',
-  function (key1: string, key2: string, responseKey1: string, responseKey2: string) {
+  function (
+    this: TestDataMemory,
+    key1: string,
+    key2: string,
+    responseKey1: string,
+    responseKey2: string,
+  ) {
     // Assuming `this.response` holds the last response object
     // And `this.request` is the object for the new request
 
-    if (this.response) {
+    if (
+      !(this.request instanceof FormData) &&
+      this.request &&
+      this.response?.data
+    ) {
       // Assign the value from the previous response to the new request keys
-      this.request[key1] = this.response.data[responseKey1];
-      this.request[key2] = this.response.data[responseKey2];
+      if (typeof this.response.data === 'object') {
+        this.request[key1] = (this.response.data as Record<string, unknown>)[
+          responseKey1
+        ];
+        this.request[key2] = (this.response.data as Record<string, unknown>)[
+          responseKey2
+        ];
+      }
     } else {
       throw new Error('No previous response found');
     }

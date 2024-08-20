@@ -12,6 +12,8 @@ import { roundToPreviousQuarter, roundToNextQuarter } from '../utils/date';
 
 export class TestDataMemory extends World {
   private memory;
+  public authClientId = 'abce679a-06c1-4ec7-8f11-3f396d860fc2';
+  public namespace = 'host';
   public url?: string;
   public request?: Record<string, unknown> | FormData;
   public response?: Response & { data?: unknown };
@@ -53,6 +55,12 @@ export class TestDataMemory extends World {
     if (parameters) {
       Object.keys(parameters).forEach((key) => {
         switch (key) {
+          case 'namespace':
+            this.namespace = parameters[key] as string;
+            break;
+          case 'authClientId':
+            this.authClientId = parameters[key] as string;
+            break;
           case 'url':
             this.url = parameters[key] as string;
             break;

@@ -4,6 +4,7 @@
  * @author yann.combarnous@cbre.com
  */
 import { getToken } from './authentication';
+import { type TestDataMemory } from './customWorld';
 
 const TIMEOUT = 60_000;
 
@@ -75,15 +76,20 @@ export const query = async <T>(
   }: Omit<RequestInit, 'body'> & {
     body?: Record<string, unknown> | Record<string, unknown>[] | FormData;
   },
+  world: TestDataMemory,
 ) => {
   if (!process.env.BASEURL) {
     throw new Error('Missing env variable BASEURL');
   }
 
   // Construct base url
-  const url = urlOrPath.startsWith('https://')
+  let url = urlOrPath.startsWith('https://')
     ? urlOrPath
     : `${process.env.BASEURL}${urlOrPath}`;
+
+  if (world.namespace === 'ixm') {
+    url += '/ixm';
+  }
 
   // Add headers
   const newHeaders: Record<string, unknown> = {
@@ -99,12 +105,17 @@ export const query = async <T>(
     newHeaders['content-type'] = 'application/json';
   }
 
-  const accessToken = await getToken();
+  const accessToken = await getToken(world.authClientId);
   if (!accessToken) {
     throw new Error('Missing access token');
   }
 
-  if (!(headers as Record<string, unknown>)?.['x-api-key']) {
+  // Only attach token if querying CBRE APIs or MS Graph API
+  if (
+    (url.startsWith(process.env.BASEURL) ||
+      url.startsWith('https://graph.microsoft.com')) &&
+    !(headers as Record<string, unknown>)?.['x-api-key']
+  ) {
     addHostHeaders(newHeaders, { accessToken: accessToken as string });
   }
 

@@ -42,6 +42,8 @@
     "prepare": "husky",
     "postinstall": "husky",
     "test": "npx cucumber-js --exit --tags",
+    "testHost": "npx cucumber-js --exit --tags",
+    "testIxm": "npx cucumber-js --profile ixm --exit --tags",
     "testCode": "npx cucumber-js --exit --profile selfTest",
     "testDebug": "cross-env DEBUG=true npx cucumber-js --exit --tags",
     "verify": "lint-staged && tsc --noEmit"

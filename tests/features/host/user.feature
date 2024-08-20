@@ -147,7 +147,6 @@ Scenario Outline: Update a User
   And def userid = response.id
   Given url '/user/update'
   And request {"id":"#(userid)#","auditInfo":{"createdBy":"<email>","createDate":"1604510859863","lastModifiedBy":"host.test3@cbre.com","lastModifiedDate":"1701462123515"},"email":"<email>","firstName":"<firstName>","lastName":"<lastName>","customerId":"<customerId>","onBoarded":false,"isPreferredFloorPickerShown":false,"isCalendarAccessBlocked":false,"isCalendarEnabledByUser":true,"isCalendarAccessBlockedChanged":false,"ticketNumber":"NDY","roles":[],"isGlobalAdmin":false,"loginHistory":[],"optInOutCollaboration":"NOT_SET"}
-  #When update the request with key "id" with value from variable "#(userid)#"
   Then status 200
   When method post
   Then status 201
