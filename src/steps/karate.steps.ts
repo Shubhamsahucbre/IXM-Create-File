@@ -95,6 +95,28 @@ Given('request', function (this: TestDataMemory, payload: unknown) {
   this.request = object;
 });
 
+Given(
+  'request.{word} = {word}',
+  function (
+    this: TestDataMemory,
+    propertyName: string,
+    evaluateString: string,
+  ) {
+    debug(this, `Updating request.${propertyName} to ${evaluateString}`);
+    if (!this.request) {
+      this.request = {};
+    }
+    if (this.request instanceof FormData) {
+      this.request.set(
+        propertyName,
+        JSON.stringify(evalVariable(this, evaluateString)),
+      );
+    } else {
+      set(this.request, propertyName, evalVariable(this, evaluateString));
+    }
+  },
+);
+
 Given('path {word}', function (this: TestDataMemory, path: string) {
   if (!this.url) {
     throw new Error('Missing url: you should set url before this step');
@@ -416,9 +438,13 @@ const evalVariable = (
   }
   if (variable.startsWith('date.')) {
     // Variable references a date
-
     //biome-ignore lint: use eval for user input
     return eval(`dataMemory.${variable}`);
+  }
+  if (variable.startsWith('random(') && variable.endsWith(')')) {
+    const random = Math.floor(Math.random() * 10 ** 9);
+    // Variable references a date
+    return `${variable.slice(7, -1)}${random}`;
   }
 
   // Looks into the custom world for the variable

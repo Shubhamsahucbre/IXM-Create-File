@@ -82,6 +82,12 @@ Given request
 
 Note that JSON values can reference keywords as values, see the [keywords section](#Reserved keywords).
 
+#### `Given request.{word} = {word}`
+
+Allows to override the request at a specific path:
+- first word can be any path, for instance `request.geocoordinates.longitude` or `request.[0].name`
+- second word can use a fixed value of reserved keywords as detailed below
+
 #### `Given form field {word} = {json}` or `Given form field {word} = {file}` or `Given form field {word}`
 
 Allows to set the body of upcoming API callin in FormData format, using respectively:
@@ -191,12 +197,13 @@ For right hand side of matcher,we also have a few matching rules that can replac
 
 ### Reserved keywords
 
-| Keyword  | Description |
-| ------------- | ------------- |
-| request   | Content of the body request of latest API call, set using `Given request...`. Supports selectors, such as `request.id`.  |
-| response  | Content of the body response of latest API call, set by `When method...`. Supports selectors, such as `response[0].id`.  |
-| date      | A date helper object, see [detailed section](#Date helper)
-| <your_keyword>         | You can add your own keywords using `Given def <keyword> = ...`, for instance `Given def space = response[0]`. Supports selectors, such as `space.id`.
+| Keyword                   | Description   |
+| ------------------------- | ------------- |
+| request                   | Content of the body request of latest API call, set using `Given request...`. Supports selectors, such as `request.id`.  |
+| response                  | Content of the body response of latest API call, set by `When method...`. Supports selectors, such as `response[0].id`.  |
+| date                      | A date helper object, see [detailed section](#Date helper)
+| random(<optional prefix>) | A random string generator function, with an optional prefix as parameter
+| <your_keyword>            | You can add your own keywords using `Given def <keyword> = ...`, for instance `Given def space = response[0]`. Supports selectors, such as `space.id`.
 
 
 ### Date helper
