@@ -15,6 +15,30 @@ on:
         options:
         - regression
         - azure
+        - appMenu
+        - article
+        - branding
+        - building
+        - buildingConcierge
+        - buildingGeography
+        - buildingUserGroup
+        - card
+        - customer
+        - deeplinks
+        - device
+        - domainConfig
+        - event
+        - onboarding
+        - participantAvail
+        - policy
+        - recentSearch
+        - role
+        - space
+        - statusFeed
+        - tag
+        - user
+        - userEvent
+        - workOrder
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
