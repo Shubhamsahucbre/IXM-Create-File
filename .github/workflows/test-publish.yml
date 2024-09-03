@@ -14,6 +14,7 @@ on:
         description: Choose a tag
         options:
         - regression
+        - azure
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
