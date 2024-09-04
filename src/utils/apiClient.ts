@@ -17,15 +17,12 @@ const TIMEOUT = 60_000;
  */
 const addHostHeaders = (
   headers: Record<string, unknown> = {},
-  tokens?: Record<string, string>,
+  tokens?: Record<'access_token' | 'id_token', string>,
 ) => {
   if (tokens) {
-    headers.Authorization = tokens.accessToken ?? '';
-    headers['x-calendar-provider'] = tokens.calendarProvider ?? '';
-    headers['x-booking-provider'] = tokens.bookingProvider ?? '';
-    if (tokens.idToken && tokens.idToken.length > 1) {
-      headers['x-id-token'] = tokens.idToken ?? '';
-      headers['x-provider'] = tokens.idProvider ?? '';
+    headers.Authorization = tokens.access_token ?? '';
+    if (tokens.id_token && tokens.id_token.length > 1) {
+      headers['x-id-token'] = tokens.id_token ?? '';
     }
   }
 };
@@ -83,13 +80,10 @@ export const query = async <T>(
   }
 
   // Construct base url
-  let url = urlOrPath.startsWith('https://')
+  const baseUrl = `${process.env.BASEURL}${world.namespace === 'ixm' ? '/ixm' : ''}`;
+  const url = urlOrPath.startsWith('https://')
     ? urlOrPath
-    : `${process.env.BASEURL}${urlOrPath}`;
-
-  if (world.namespace === 'ixm') {
-    url += '/ixm';
-  }
+    : `${baseUrl}${urlOrPath}`;
 
   // Add headers
   const newHeaders: Record<string, unknown> = {
@@ -105,9 +99,13 @@ export const query = async <T>(
     newHeaders['content-type'] = 'application/json';
   }
 
-  const accessToken = await getToken(world.authClientId);
-  if (!accessToken) {
-    throw new Error('Missing access token');
+  const { access_token, id_token } = await getToken(
+    world.authClientId,
+    world.authTenantId,
+    world.authRedirectPath,
+  );
+  if (!access_token || !id_token) {
+    throw new Error('Missing access or id token');
   }
 
   // Only attach token if querying CBRE APIs or MS Graph API
@@ -116,7 +114,7 @@ export const query = async <T>(
       url.startsWith('https://graph.microsoft.com')) &&
     !(headers as Record<string, unknown>)?.['x-api-key']
   ) {
-    addHostHeaders(newHeaders, { accessToken: accessToken as string });
+    addHostHeaders(newHeaders, { access_token, id_token });
   }
 
   // Add other configuration

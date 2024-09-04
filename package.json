@@ -5,10 +5,10 @@
   "author": "Yann Combarnous",
   "license": "ISC",
   "dependencies": {
-    "adal-node": "0.2.4",
     "date-fns": "3.6.0",
     "googleapis": "142.0.0",
-    "lodash": "4.17.21"
+    "lodash": "4.17.21",
+    "playwright": "1.46.1"
   },
   "devDependencies": {
     "@biomejs/biome": "1.8.3",
@@ -41,14 +41,14 @@
     "lint": "cross-env NODE_OPTIONS='--max_old_space_size=4096' eslint --output-file eslint_report.json --format json \"src/**/*.{js,jsx,json,ts,tsx,html,md}\"",
     "prepare": "husky",
     "postinstall": "husky",
-    "test": "npx cucumber-js --exit --tags",
     "testHost": "npx cucumber-js --exit --tags",
+    "testDebugHost": "cross-env DEBUG=true npx cucumber-js --exit --tags",
     "testIxm": "npx cucumber-js --profile ixm --exit --tags",
+    "testDebugIxm": "cross-env DEBUG=true npx cucumber-js --profile ixm --exit --tags",
     "testCode": "npx cucumber-js --exit --profile selfTest",
-    "testDebug": "cross-env DEBUG=true npx cucumber-js --exit --tags",
     "verify": "lint-staged && tsc --noEmit"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

@@ -22,7 +22,9 @@ const commonFeature = {
 export default {
   ...common,
   worldParameters: {
-    authClientId: 'abce679a-06c1-4ec7-8f11-3f396d860fc2',
+    authClientId: '065ef1e3-2434-49df-bceb-d2329b1d79d2',
+    authTenantId: '0159e9d0-09a0-4edf-96ba-a3deea363c28',
+    authRedirectPath: '/login',
     namespace: 'host',
   },
 };
@@ -33,6 +35,8 @@ export const ixm = {
   paths: ['tests/features/ixm/**/*.feature'],
   worldParameters: {
     authClientId: '1d75bae1-238e-4b55-bdc5-18b32e1c82ec',
+    authTenantId: '0159e9d0-09a0-4edf-96ba-a3deea363c28',
+    authRedirectPath: '/logincallback',
     namespace: 'ixm',
   },
 };

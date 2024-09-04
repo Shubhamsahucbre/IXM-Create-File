@@ -21,7 +21,10 @@
         "noForEach": "off"
       },
       "correctness": {
-        "noUnusedImports": "error"
+        "noUnusedImports": {
+          "level": "error",
+          "fix": "none"
+        }
       },
       "style": {
         "noNonNullAssertion": "off",

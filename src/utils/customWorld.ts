@@ -13,6 +13,8 @@ import { roundToPreviousQuarter, roundToNextQuarter } from '../utils/date';
 export class TestDataMemory extends World {
   private memory;
   public authClientId = 'abce679a-06c1-4ec7-8f11-3f396d860fc2';
+  public authTenantId = '0159e9d0-09a0-4edf-96ba-a3deea363c28';
+  public authRedirectPath = '/login';
   public namespace = 'host';
   public url?: string;
   public request?: Record<string, unknown> | FormData;
@@ -60,6 +62,12 @@ export class TestDataMemory extends World {
             break;
           case 'authClientId':
             this.authClientId = parameters[key] as string;
+            break;
+          case 'authTenantId':
+            this.authTenantId = parameters[key] as string;
+            break;
+          case 'authRedirectPath':
+            this.authRedirectPath = parameters[key] as string;
             break;
           case 'url':
             this.url = parameters[key] as string;

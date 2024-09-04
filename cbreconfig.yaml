@@ -1,0 +1,21 @@
+apm: APM0001027 #required, this must be the apmnumber
+name: host-api-automation-framework
+ai:
+  prbot:
+    events:
+      created:
+        - commands:
+            - review
+            - improve
+          patterns:
+            - fnmatch: develop
+              branch: target
+              mode: include
+      updated:
+        - commands:
+            - review
+            - improve
+          patterns:
+            - fnmatch: develop
+              branch: target
+              mode: include

@@ -4,3 +4,5 @@ reports
 src/build/*
 yarn.lock
 .DS_Store
+.videos
+.screenshots

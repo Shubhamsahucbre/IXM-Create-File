@@ -19,7 +19,7 @@ As a result, users do not have to know about programming to write tests, but you
 ## Installation
 
 - install [VSCode](https://code.visualstudio.com/download).
-- install [NodeJS 18 LTS](https://nodejs.org/en). From MacOs, it is recommended to use HomeBrew, and Chocolatey from Windows.
+- install [NodeJS 20 LTS](https://nodejs.org/en). From MacOs, it is recommended to use HomeBrew, and Chocolatey from Windows.
 - install Git. From MacOs, it is recommended to use HomeBrew, and Chocolatey from Windows
 - from VScode, clone this repository, see [here](https://learn.microsoft.com/en-us/azure/developer/javascript/how-to/with-visual-studio-code/clone-github-repository?tabs=create-repo-command-palette%2Cinitialize-repo-activity-bar%2Ccreate-branch-command-palette%2Ccommit-changes-command-palette%2Cpush-command-palette)
 - VSCode will prompt you to open folder, accept
@@ -29,11 +29,14 @@ As a result, users do not have to know about programming to write tests, but you
 
 - copy root file `.env.example` an name the copy `.env`
 - fill up the variables in `.env` file
-- open a terminal in VSCode and run `npm install` to install dependencies
+- open a terminal in VSCode and run `npm install` to install dependencies, then `npx playwright install chromium` to install a Playwright browser to run authentication
 
 To run tests:
-- `npm run test "@abc or @xyz"` or `npm run test "@abc"`: run tests by tag names
-- `npm run testDebug @toDebug`: run tests with verbose messages
+- `npm run testHost "@abc or @xyz"` or `npm run testHost "@abc"`: run Host tests by tag names
+- `npm run testIxm "@abc or @xyz"` or `npm run testIxm "@abc"`: run Ixm tests by tag names
+
+- `npm run testDebugHost @toDebug`: run Host tests in debug mode, which provides detailed running steps
+- `npm run testDebugIxm @toDebug`: run Ixm tests in debug mode, which provides detailed running steps
 
 After each test run, test reports will be created in the `reports` folder.
   

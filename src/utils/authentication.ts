@@ -3,82 +3,77 @@
  *
  * @author yann.combarnous@cbre.com
  */
-import { AuthenticationContext, TokenResponse } from 'adal-node';
+import { acquireTokenWithUsernamePassword } from './playwright';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const AUTHORITY = 'https://login.microsoftonline.com/cbre.onmicrosoft.com/';
-const RESOURCE = 'https://graph.microsoft.com';
+interface TokenStore {
+  expires_on: string;
+  access_token: string;
+  id_token: string;
+}
 
 /**
  * Persistent store for tokens
  */
 const getTokenStore = () => {
   try {
-    const tokens = JSON.parse(process.env.AUTH_TOKENS ?? '') as TokenResponse;
-    return tokens;
+    const tokenStore = JSON.parse(process.env.AUTH_TOKENS ?? '') as TokenStore;
+    return tokenStore;
   } catch (e) {
-    return {
-      accessToken: '',
-      expiresOn: '2001-01-01T00:00:00.000Z',
-      refreshToken: '',
-    } as TokenResponse;
+    return undefined;
   }
 };
 
-const setTokenStore = (tokens: TokenResponse) => {
-  process.env.AUTH_TOKENS = JSON.stringify(tokens);
-  return tokens;
+const setTokenStore = (tokenStore: TokenStore) => {
+  process.env.AUTH_TOKENS = JSON.stringify(tokenStore);
+  return tokenStore;
 };
-
-const authenticationContext = new AuthenticationContext(AUTHORITY, true);
 
 /**
  * Retrieve access token
  * @returns access token
  */
-export const getToken = (clientId: string) =>
-  new Promise((resolve, reject) => {
-    const now = new Date();
-    now.setMinutes(now.getMinutes() + 2);
+export const getToken = async (
+  client_id: string,
+  tenant_id: string,
+  redirect_path: string,
+) => {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + 2);
 
-    if (!process.env.AZURE_USERNAME || !process.env.AZURE_PASSWORD) {
-      reject('Missing env variables AZURE_USERNAME or AZURE_PASSWORD');
-    }
-    const { AZURE_USERNAME = '', AZURE_PASSWORD = '' } = process.env;
-    let tokenStore = getTokenStore();
+  if (!process.env.AZURE_USERNAME || !process.env.AZURE_PASSWORD) {
+    throw new Error('Missing env variables AZURE_USERNAME or AZURE_PASSWORD');
+  }
+  const { AZURE_USERNAME = '', AZURE_PASSWORD = '' } = process.env;
+  const tokenStore = getTokenStore();
 
-    // Token still valid for 2mn
-    if (
-      tokenStore.accessToken &&
-      tokenStore.accessToken.length > 0 &&
-      new Date(tokenStore.expiresOn) > now
-    ) {
-      return resolve(tokenStore.accessToken);
-    }
-    if (tokenStore.refreshToken && tokenStore.refreshToken.length > 0) {
-      return authenticationContext.acquireTokenWithRefreshToken(
-        tokenStore.refreshToken,
-        clientId,
-        RESOURCE,
-        (error, res) => {
-          if (error) return reject('Could not refresh access token');
-          const { accessToken, expiresOn } = res as TokenResponse;
-          tokenStore = setTokenStore({ ...tokenStore, accessToken, expiresOn });
-          return resolve(tokenStore.accessToken);
-        },
-      );
-    }
-    return authenticationContext.acquireTokenWithUsernamePassword(
-      RESOURCE, //00000003-0000-0000-c000-000000000000',
-      AZURE_USERNAME,
-      AZURE_PASSWORD,
-      clientId,
-      (error, res) => {
-        if (!res || error) return reject(error);
-        tokenStore = setTokenStore(res as TokenResponse);
-        return resolve(tokenStore.accessToken);
-      },
-    );
+  // Token still valid for 2mn
+  if (
+    tokenStore?.access_token &&
+    tokenStore.access_token.length > 0 &&
+    new Date(tokenStore.expires_on) > now
+  ) {
+    return tokenStore;
+  }
+
+  const authResponse = await acquireTokenWithUsernamePassword({
+    client_id,
+    tenant_id,
+    username: AZURE_USERNAME,
+    password: AZURE_PASSWORD,
+    redirect_path,
   });
+
+  const newTokenStore = {
+    access_token: authResponse.access_token,
+    expires_on: new Date(
+      Date.now() + authResponse.expires_in * 1000,
+    ).toISOString(),
+    id_token: authResponse.id_token,
+  };
+  setTokenStore(newTokenStore);
+
+  return newTokenStore;
+};
