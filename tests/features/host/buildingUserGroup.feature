@@ -39,13 +39,16 @@ All user group information will be exposed through these API's using this servic
       
       Given url '/building/${buildingId}>/usergroup/'
       Given request { "name": "name1", "code": "code"}
-      And I randomize the request for "name" and "code" fields
+      Given request.name = random("name")
+      Given request.code = random("code")
       When method post
       When wait for 2 seconds
       Then status 201
     
       And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull" }
       And match response.id == "#uuid"
+      And match response.name == "#string"
+      And match response.code == "#string"
       Given url '/building/${buildingId}/usergroup'
       And path response.id
       Given request {}
@@ -71,7 +74,8 @@ All user group information will be exposed through these API's using this servic
       And path response.buildingList[0].buildingId
       And path usergroup
       Given request { "name": "name1", "code": "code"}
-      And I randomize the request for "name" and "code" fields
+      Given request.name = random("name")
+      Given request.code = random("code")
       When method post
       When wait for 2 seconds
       Then status 201
@@ -81,7 +85,9 @@ All user group information will be exposed through these API's using this servic
       When method get
       Then status 200
       And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull" }
-      And match response.id == "#uuid"  
+      And match response.id == "#uuid"
+      And match response.name == "#string"
+      And match response.code == "#string"
       Given url '/building/${buildingId}/usergroup'
       And path response.id
       Given request {}
@@ -106,7 +112,8 @@ All user group information will be exposed through these API's using this servic
       And path response.buildingList[0].buildingId
       And path usergroup
       Given request { "name": "name1", "code": "code"}
-      And I randomize the request for "name" and "code" fields
+      Given request.name = random("name")
+      Given request.code = random("code")
       When method post
       When wait for 2 seconds
       Then status 201
@@ -120,11 +127,14 @@ All user group information will be exposed through these API's using this servic
       Given url '/building/${buildingId}/usergroup'
       And path response.id
       Given request { "name": "name1", "code": "code"}
-      And I randomize the request for "name" and "code" fields
+      Given request.name = random("name")
+      Given request.code = random("code")
       When method put
       Then status 200
       And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull" }
       And match response.id == "#uuid"
+      And match response.name == "#string"
+      And match response.code == "#string"
       Given url '/building/${buildingId}/usergroup'
       And path response.id
       Given request {}
@@ -147,13 +157,16 @@ All user group information will be exposed through these API's using this servic
 
       Given url '/building/${buildingId}/usergroup'
       Given request { "name": "name1", "code": "code"}
-      And I randomize the request for "name" and "code" fields
+      Given request.name = random("name")
+      Given request.code = random("code")
       When method post
       When wait for 2 seconds
       Then status 201
     
       And match response.auditInfo == { "createDate": "#notnull","createdBy": "#notnull", "lastModifiedBy": "#notnull", "lastModifiedDate": "#notnull" }
       And match response.id == "#uuid"
+      And match response.name == "#string"
+      And match response.code == "#string"
       Given url '/building/${buildingId}/usergroup'
       And path response.id
       Given request {}
@@ -177,7 +190,7 @@ All user group information will be exposed through these API's using this servic
 
       Given url '/building/${buildingId}/usergroup'
       Given request {"name": "name", "code": "code"}
-      And I updated the request for "name" field
+      Given request.name = "name"
       When method post
       When wait for 2 seconds
       Then status 201

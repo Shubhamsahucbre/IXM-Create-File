@@ -5,21 +5,21 @@ Feature: internal testing for Karate steps
     When method get
     Then status 200
     Then match response ==
-      | firstName       | Test        |
+      | firstName       | Host        |
       | lastName        | #string     |
       | onBoarded       | #boolean    |
       | loginHistory[0] | #notnull    |
-    Then match response == {"firstName": "Test"}
+    Then match response == {"firstName": "Host"}
     Then match response ==
     """
-      {"lastName": "host"}
+      {"lastName": "Test"}
     """
-    Then match response.firstName == 'Test'
+    Then match response.firstName == 'Host'
     Given def firstName = response.firstName
-    Then match firstName == 'Test'
+    Then match firstName == 'Host'
     Given url '/user/#(response.id)#'
     When method get
-    Then match response == {"firstName": "Test"}
+    Then match response == {"firstName": "Host"}
 
   Scenario: my dummy scenario2
     Given url '/user/init'
@@ -27,3 +27,4 @@ Feature: internal testing for Karate steps
     When method get
     Then status 500
     Then match response.message == 'Please set the correct api-version for the request!'
+    Given request.test = random()

@@ -6,10 +6,12 @@ Feature: All the onboarding API's will be consumed through this service. Onboard
 
     Given url '/config/onboarding'
     Given request {"name":"Test","button1Text":"Test1","button2Text":"Test2","imageText":"Test","imageHelpText":"Test","imageUrl": "<imageUrl>","logoHost":"","logoClient":"","order":2,"enabled":false}
-    When I updated the request for "name" field
-    When I updated the request for "button1Text" field
-    When I updated the request for "button2Text" field
-    When I updated the request for "imageText" field
+    Given request.name = "Test"
+    Given request.button1Text = "Test1"
+    Given request.button2Text = "Test2"
+    Given request.imageText = "Test"
+    Given request.imageHelpText = "Test"
+
     When I updated the request for "imageHelpText" field
     And method post
     When wait for 2 seconds
@@ -42,10 +44,11 @@ Feature: All the onboarding API's will be consumed through this service. Onboard
 
     Given url '/config/onboarding'
     Given request {"name":"Test","button1Text":"Test1","button2Text":"Test2","imageText":"Test","imageHelpText":"Test","imageUrl": "<imageUrl>","logoHost":"","logoClient":"","order":2,"enabled":true}
-    When I updated the request for "name" field
-    When I updated the request for "button1Text" field
-    When I updated the request for "button2Text" field
-    When I updated the request for "imageText" field
+    Given request.name = "Test"
+    Given request.button1Text = "Test1"
+    Given request.button2Text = "Test2"
+    Given request.imageText = "Test"
+    Given request.imageHelpText = "Test"
     When I updated the request for "imageHelpText" field
     And method post
     When wait for 2 seconds
@@ -78,10 +81,11 @@ Feature: All the onboarding API's will be consumed through this service. Onboard
 
     Given url '/config/onboarding'
     Given request {"name":"Test","button1Text":"Test1","button2Text":"Test2","imageText":"Test","imageHelpText":"Test","imageUrl": "<imageUrl>","logoHost":"","logoClient":"","order":2,"enabled":true}
-    When I updated the request for "name" field
-    When I updated the request for "button1Text" field
-    When I updated the request for "button2Text" field
-    When I updated the request for "imageText" field
+    Given request.name = "Test"
+    Given request.button1Text = "Test1"
+    Given request.button2Text = "Test2"
+    Given request.imageText = "Test"
+    Given request.imageHelpText = "Test"
     When I updated the request for "imageHelpText" field
     And method post
     When wait for 2 seconds
@@ -89,10 +93,11 @@ Feature: All the onboarding API's will be consumed through this service. Onboard
     Given url '/config/onboarding'
     And path response.id
     Given request {"name":"Test","button1Text":"Test1","button2Text":"Test2","imageText":"Test","imageHelpText":"Test","imageUrl": "<imageUrl>","logoHost":"","logoClient":"","order":2,"enabled":true}
-    When I updated the request for "name" field
-    When I updated the request for "button1Text" field
-    When I updated the request for "button2Text" field
-    When I updated the request for "imageText" field
+    Given request.name = "Test"
+    Given request.button1Text = "Test1"
+    Given request.button2Text = "Test2"
+    Given request.imageText = "Test"
+    Given request.imageHelpText = "Test"
     When I updated the request for "imageHelpText" field
     And method put
     When wait for 2 seconds
@@ -126,10 +131,11 @@ Feature: All the onboarding API's will be consumed through this service. Onboard
 
     Given url '/config/onboarding'
     Given request {"name":"Test","button1Text":"Test1","button2Text":"Test2","imageText":"Test","imageHelpText":"Test","imageUrl": "<imageUrl>","logoHost":"","logoClient":"","order":2,"enabled":true}
-    When I updated the request for "name" field
-    When I updated the request for "button1Text" field
-    When I updated the request for "button2Text" field
-    When I updated the request for "imageText" field
+    Given request.name = "Test"
+    Given request.button1Text = "Test1"
+    Given request.button2Text = "Test2"
+    Given request.imageText = "Test"
+    Given request.imageHelpText = "Test"
     When I updated the request for "imageHelpText" field
     And method post
     When wait for 2 seconds
@@ -155,10 +161,11 @@ Feature: All the onboarding API's will be consumed through this service. Onboard
 
     Given url '/config/onboarding'
     Given request {"name":"Test","button1Text":"Test1","button2Text":"Test2","imageText":"Test","imageHelpText":"Test","imageUrl": "<imageUrl>","logoHost":"","logoClient":"","order":2,"enabled":true}
-    When I updated the request for "name" field
-    When I updated the request for "button1Text" field
-    When I updated the request for "button2Text" field
-    When I updated the request for "imageText" field
+    Given request.name = "Test"
+    Given request.button1Text = "Test1"
+    Given request.button2Text = "Test2"
+    Given request.imageText = "Test"
+    Given request.imageHelpText = "Test"
     When I updated the request for "imageHelpText" field
     And method post
     When wait for 2 seconds

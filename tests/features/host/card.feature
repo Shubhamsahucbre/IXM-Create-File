@@ -6,7 +6,8 @@ Feature: All the card API's will be consumed through this service. Cards will be
 
     Given url '/config/card'
     Given request {"title":"TEST_CARD","key":"card.TESTCARD","order":9,"options":{},"enabled":false}
-    When I updated the request for "title" field
+    Given request.name = "name"
+    Given request.key = "card"
     When I updated the request for "key" field prepended with "card"
     And method post
     When wait for 2 seconds
@@ -30,7 +31,8 @@ Feature: All the card API's will be consumed through this service. Cards will be
 
     Given url '/config/card'
     Given request {"title":"TEST_CARD","key":"card.TESTCARD","order":9,"options":{},"enabled":false}
-    When I updated the request for "title" field
+    Given request.name = "name"
+    Given request.key = "card"
     When I updated the request for "key" field prepended with "card"
     And method post
     When wait for 2 seconds
@@ -38,7 +40,8 @@ Feature: All the card API's will be consumed through this service. Cards will be
     Given url '/config/card'
     And path response.id
     Given request {"title":"TEST_CARD","key":"card.TESTCARD","order":9,"options":{},"enabled":false}
-    When I updated the request for "title" field
+    Given request.name = "name"
+    Given request.key = "card"
     When I updated the request for "key" field prepended with "card"
     And method put
     When wait for 2 seconds
@@ -63,7 +66,8 @@ Feature: All the card API's will be consumed through this service. Cards will be
 
     Given url '/config/card'
     Given request {"title":"TEST_CARD","key":"card.TESTCARD","order":9,"options":{},"enabled":false}
-    When I updated the request for "title" field
+    Given request.name = "name"
+    Given request.key = "card"
     When I updated the request for "key" field prepended with "card"
     And method post
     When wait for 2 seconds
@@ -93,7 +97,8 @@ Feature: All the card API's will be consumed through this service. Cards will be
 
     Given url '/config/card'
     Given request {"title":"TEST_CARD","key":"card.TESTCARD","order":9,"options":{},"enabled":false}
-    When I updated the request for "title" field
+    Given request.name = "name"
+    Given request.key = "card"
     When I updated the request for "key" field prepended with "card"
     And method post
     When wait for 2 seconds
@@ -141,8 +146,8 @@ Feature: All the card API's will be consumed through this service. Cards will be
 
     Given url '/config/card'
     Given request {"title":"TEST_CARD","key":"card.TESTCARD","order":9,"options":{},"enabled":false}
-    When I updated the request for "title" field
-    When I updated the request for "key" field prepended with "card"
+    Given request.title = random()
+    Given request.key = random("card")
     And method post
     When wait for 2 seconds
     Then status 201

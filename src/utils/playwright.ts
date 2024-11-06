@@ -20,7 +20,6 @@ const waitForPromise = <T>(promise: Promise<T>, timeout: number, msg: string) =>
     }, reject);
   });
 
-const port = 3009;
 const timeout = 5_000;
 const scope = 'openid profile email';
 
@@ -41,7 +40,6 @@ export const acquireTokenWithUsernamePassword = async ({
 
   // Get client app related related settings
   const authority = `https://login.microsoftonline.com/${tenant_id}`;
-  const redirect_uri = `http://localhost:${port}${redirect_path}`;
   const state = generateRandomString();
   let code = '';
 
@@ -55,7 +53,7 @@ export const acquireTokenWithUsernamePassword = async ({
   // Spin up a local server to listen to redirect url oauth2 flow call
   const server = createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
-    const searchParams = new URL(redirect_uri + req.url).searchParams;
+    const searchParams = new URL(`http://localhost${req.url}`).searchParams;
     const response_code = searchParams.get('code');
     const response_state = searchParams.get('state');
 
@@ -74,7 +72,9 @@ export const acquireTokenWithUsernamePassword = async ({
 
     res.write('No code received');
     res.end();
-  }).listen(port);
+  }).listen(0);
+
+  const redirect_uri = `http://localhost:${(server.address() as any)?.port}${redirect_path}`;
 
   // Generate the oauth2 login uri
   const login_uri = [
@@ -137,7 +137,9 @@ export const acquireTokenWithUsernamePassword = async ({
       'Timeout waiting for code',
     );
   } catch (e) {
-    await page.screenshot({ path: `${__dirname}/.screenshots` });
+    await page.screenshot({
+      path: `${__dirname}/.screenshots/screenshot_${Date.now()}.png`,
+    });
     //make sure videos are saved
     context.close();
     throw e;

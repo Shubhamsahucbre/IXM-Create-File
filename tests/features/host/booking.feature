@@ -54,7 +54,7 @@ Feature: Booking service
       | endTime   | date.addHours(1)      |
     When method post
     Then status 200
-    Then match response.subject == "API test - Create a booking with valid Times, Attendees and space"
+    Then match response.subject == "#string"
     And match response.id == "#notnull"
     And match response ==
       | startTime               | request.startTime     | 

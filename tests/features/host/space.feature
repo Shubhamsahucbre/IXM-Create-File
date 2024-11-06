@@ -7,9 +7,12 @@ Space service feature
 
     Given url '/space'
     And request {"name":"TEST-COMMON","friendlyName":"Test-Common","type":"<type>","parentSpaceId":"<parentSpaceId>","description":"<description>","mapSpaceXRefId":"TEST-COMMON","tags":[],"identifiers":{"mapSpaceXRefId":"TEST-COMMON","sharedSpace":false},"customerId":"<customerId>","status":"Disabled"}
-    When I updated the request for "name" field
-    When I updated the request for "mapSpaceXRefId" field
-    When I updated the request for "friendlyName" field
+    Given request.name = random("TEST-COMMON")
+    Given request.mapSpaceXRefId = random("TEST-COMMON")
+    Given request.friendlyName = random("Test-Common")
+    Given request.name = random("TEST-COMMON")
+    Given request.mapSpaceXRefId = random("TEST-COMMON")
+    Given request.friendlyName = random("Test-Common")
     When method post
     Then status 201
     And match response.description == "<description>"
@@ -39,9 +42,9 @@ Space service feature
 
     Given url '/space'
     And request {"name":"TEST-COMMON","friendlyName":"Test-Common","type":"<type>","parentSpaceId":"<parentSpaceId>","description":"<description>","mapSpaceXRefId":"TEST-COMMON","tags":[],"identifiers":{"mapSpaceXRefId":"TEST-COMMON","sharedSpace":false},"customerId":"<customerId>","status":"Disabled"}
-    When I updated the request for "name" field
-    When I updated the request for "mapSpaceXRefId" field
-    When I updated the request for "friendlyName" field
+    Given request.name = random("TEST-COMMON")
+    Given request.mapSpaceXRefId = random("TEST-COMMON")
+    Given request.friendlyName = random("Test-Common")
     When method post
     Then status 201
     Given url '/space'
@@ -69,9 +72,9 @@ Space service feature
 
     Given url '/space'
     And request {"name":"TEST-COMMON","friendlyName":"Test-Common","type":"<type>","parentSpaceId":"<parentSpaceId>","description":"<description>","mapSpaceXRefId":"TEST-COMMON","tags":[],"identifiers":{"mapSpaceXRefId":"TEST-COMMON","sharedSpace":false},"customerId":"<customerId>","status":"Disabled"}
-    When I updated the request for "name" field
-    When I updated the request for "mapSpaceXRefId" field
-    When I updated the request for "friendlyName" field
+    Given request.name = random("TEST-COMMON")
+    Given request.mapSpaceXRefId = random("TEST-COMMON")
+    Given request.friendlyName = random("Test-Common")
     When method post
     Then status 201
     And def responseId = response.id

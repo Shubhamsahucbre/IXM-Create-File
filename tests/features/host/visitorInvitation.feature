@@ -28,5 +28,15 @@ Scenario: Visitor service
     | booking.buildingTimezone  | "America\/Chicago" |
     | booking.visitorXMapId  | CO-DRGH317 |
     | booking.buildingName  | Knox |
+  Given request.visitors[0].firstName = random("TestUser")
+  Given request.visitors[0].lastName = random("visitor")
+  Given request.visitors[0].email = random("cbretest") + "@cbre.com"
+  Given request.booking.title = random("Visit Test")
+  Given request.booking.description = random("Visit Test")
   When method post
   Then status 201
+  And match response.visitors[0].firstName == "#string"
+  And match response.visitors[0].lastName == "#string"
+  And match response.visitors[0].email == "#string"
+  And match response.booking.title == "#string"
+  And match response.booking.description == "#string"

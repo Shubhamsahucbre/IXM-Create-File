@@ -1,12 +1,13 @@
 Feature: All the app menu API's will be consumed through this service. App menus will be configured through portal application by using these API's. It is configured at building level. Once it is configured through portal , the end user can see different app menus through HOST app.
 
-  @appMenu @regression
+  @appMenu @regression @1
   Scenario: Create App Menu
     Validate whether we are able to Create AppMenu Collections
 
     Given url '/config/appmenu'
     Given request {"name": "Test", "key": "appMenu.TEST", "order": 5, "enabled": false}
-    When I updated the request for "name" field
+    Given request.name = "Test"
+    Given request.key = "appMenu"
     When I updated the request for "key" field prepended with "appMenu"
     And method post
     When wait for 2 seconds
@@ -31,7 +32,8 @@ Feature: All the app menu API's will be consumed through this service. App menus
 
     Given url '/config/appmenu'
     Given request {"name": "Test", "key": "appMenu.TEST", "order": 5, "enabled": false}
-    When I updated the request for "name" field
+    Given request.name = "Test"
+    Given request.key = "appMenu"
     When I updated the request for "key" field prepended with "appMenu"
     And method post
     When wait for 2 seconds
@@ -64,7 +66,8 @@ Feature: All the app menu API's will be consumed through this service. App menus
 
     Given url '/config/appmenu'
     Given request {"name": "Test", "key": "appMenu.TEST", "order": 5, "enabled": false}
-    When I updated the request for "name" field
+    Given request.name = "Test"
+    Given request.key = "appMenu"
     When I updated the request for "key" field prepended with "appMenu"
     And method post
     When wait for 2 seconds
@@ -93,7 +96,8 @@ Feature: All the app menu API's will be consumed through this service. App menus
 
     Given url '/config/appmenu'
     Given request {"name": "Test", "key": "appMenu.TEST", "order": 5, "enabled": false}
-    When I updated the request for "name" field
+    Given request.name = "Test"
+    Given request.key = "appMenu"
     When I updated the request for "key" field prepended with "appMenu"
     And method post
     When wait for 2 seconds

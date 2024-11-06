@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Test Karate Framework Code",
+      "type": "node",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
+      "args": ["--exit", "--profile", "selfTest"]
+    }
+  ]
+}

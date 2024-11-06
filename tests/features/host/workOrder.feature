@@ -16,6 +16,8 @@ Scenario Outline: Create Work Order With Attachment
   
   Given url '/workorder/createwithattachment'
   Given request {"buildingId": "${buildingId}" ,"buildingName": "${buildingName}" ,"callerEmailAddress": "<callerEmailAddress>","callerProfileName":"<callerProfileName>","cmmsInstanceId":"<cmmsInstanceId>","customerId": "${customerId}" ,"customerNumber":"+1 6825568482","floor":"Floor 19","isSRByEmail":false,"locationPhone":"+1 6825568482","place":"","problemCode":141806,"problemCodeDescription":"Interior Repair - Other","problemDescription":"Test","problemName":"Door issues","srAdminEmail":"test@cbre.com","serviceProvider":"SI","serviceId":"SI7HostTST:3b1d1216f781b43eb5fba5bc45906725","source":"Host","spaceType":"General"}
+  Given request.problemDescription = random("Test")
+  Given request.problemName = random("Door issues")
   When method post
   When wait for 2 seconds
   Then status 201

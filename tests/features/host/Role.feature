@@ -6,6 +6,8 @@ Feature: All the app Role API's will be consumed through this service. These API
 
     Given url '/role'
     Given request {"name":"Test-Role","description":"Test A Role"}
+    Given request.name = "Test-Role"
+    Given request.description = "Test A Role"
     When I updated the request for "name" field
     And method post
     When wait for 2 seconds
@@ -33,6 +35,8 @@ Feature: All the app Role API's will be consumed through this service. These API
 
     Given url '/role'
     Given request {"name":"Test-Role","description":"Test A Role"}
+    Given request.name = "Test-Role"
+    Given request.description = "Test A Role"
     When I updated the request for "name" field
     And method post
     When wait for 2 seconds
@@ -52,6 +56,8 @@ Feature: All the app Role API's will be consumed through this service. These API
 
     Given url '/role'
     Given request {"name":"Test-Role","description":"Test A Role"}
+    Given request.name = "Test-Role"
+    Given request.description = "Test A Role"
     When I updated the request for "name" field
     And method post
     When wait for 2 seconds
@@ -74,6 +80,8 @@ Feature: All the app Role API's will be consumed through this service. These API
 
     Given url '/role'
     Given request {"name":"Test-Role","description":"Test A Role"}
+    Given request.name = "Test-Role"
+    Given request.description = "Test A Role"
     When I updated the request for "name" field
     And method post
     When wait for 2 seconds

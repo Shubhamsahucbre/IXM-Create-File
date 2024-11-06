@@ -7,6 +7,7 @@ Tag service feature
 
     Given url '/tag'
     And request {"tagType":"<tagType>","categoryId":"_","tagName":"<tagName>","tagDisplayOrder":<tagDisplayOrder>,"buildingId":"","createdBy":""}
+    Given request.tagName = random("<tagName>")
     When method post
     Then status 201
     And match response.id == "#uuid"
@@ -25,6 +26,7 @@ Tag service feature
 
     Given url '/tag'
     And request {"tagType":"<tagType>","categoryId":"_","tagName":"<tagName>","tagDisplayOrder":<tagDisplayOrder>,"buildingId":"","createdBy":""}
+    Given request.tagName = random("<tagName>")
     When method post
     Then status 201
     And match response.id == "#uuid"
@@ -49,6 +51,7 @@ Tag service feature
 
     Given url '/tag'
     And request {"tagType":"<tagType>","categoryId":"_","tagName":"<tagName>","tagDisplayOrder":<tagDisplayOrder>,"buildingId":"","createdBy":""}
+    Given request.tagName = random("<tagName>")
     When method post
     Then status 201
     And match response.id == "#uuid"
