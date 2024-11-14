@@ -120,6 +120,7 @@ export const acquireTokenWithUsernamePassword = async ({
         })
         .waitFor({
           state: 'visible',
+          timeout: 20000,
         });
       await page
         .getByRole('button', {
