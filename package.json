@@ -8,24 +8,24 @@
     "date-fns": "3.6.0",
     "googleapis": "144.0.0",
     "lodash": "4.17.21",
-    "playwright": "1.47.2"
+    "playwright": "1.48.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.9.2",
-    "@cucumber/cucumber": "11.0.1",
+    "@biomejs/biome": "1.9.4",
+    "@cucumber/cucumber": "11.1.0",
     "@cucumber/pretty-formatter": "1.0.1",
-    "@swc/core": "1.7.26",
-    "@swc/helpers": "0.5.13",
+    "@swc/core": "1.9.2",
+    "@swc/helpers": "0.5.15",
     "@types/mime-types": "2.1.4",
-    "@types/node": "20.16.5",
+    "@types/node": "20.17.6",
     "cross-env": "7.0.3",
-    "cucumber-html-reporter": "7.1.1",
+    "cucumber-html-reporter": "7.2.0",
     "dotenv": "16.4.5",
     "husky": "9.1.6",
     "lint-staged": "15.2.10",
     "mime-types": "2.1.35",
     "ts-node": "10.9.2",
-    "typescript": "5.6.2"
+    "typescript": "5.6.3"
   },
   "lint-staged": {
     "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
