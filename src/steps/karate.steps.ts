@@ -639,3 +639,111 @@ When(
     }
   },
 );
+
+Then(
+  /^match response\.(.+?) (!=|>|<|>=|<=) (.+)$/,
+
+  function (
+    this: TestDataMemory,
+
+    fieldPath: string,
+
+    operator: string,
+
+    value: string,
+  ) {
+    operatorBasedValidateField.call(this, fieldPath, operator, value);
+  },
+);
+
+const operatorBasedValidateField = function (
+  this: TestDataMemory,
+
+  fieldPath: string,
+
+  operator: string,
+
+  value: string | number,
+) {
+  const fieldValue = get(this.response?.data, fieldPath);
+
+  if (fieldValue === undefined) {
+    throw new Error(`Field "${fieldPath}" not found in the response.`);
+  }
+
+  // Determine value type for validation
+
+  const isNumericValue = !Number.isNaN(Number(value));
+
+  const parsedValue = isNumericValue ? Number(value) : value;
+
+  // Perform the validation based on the provided operator
+
+  switch (operator) {
+    case '!=':
+      assert.notStrictEqual(
+        fieldValue,
+
+        parsedValue,
+
+        `Expected "${fieldPath}" to be not equal to "${parsedValue}", but got "${fieldValue}"`,
+      );
+
+      break;
+
+    case '>':
+      if (typeof fieldValue !== 'number' || typeof parsedValue !== 'number') {
+        throw new Error(`Operator ">" is only supported for numeric fields.`);
+      }
+
+      assert.ok(
+        fieldValue > parsedValue,
+
+        `Expected "${fieldPath}" to be greater than "${parsedValue}", but got "${fieldValue}"`,
+      );
+
+      break;
+
+    case '<':
+      if (typeof fieldValue !== 'number' || typeof parsedValue !== 'number') {
+        throw new Error(`Operator "<" is only supported for numeric fields.`);
+      }
+
+      assert.ok(
+        fieldValue < parsedValue,
+
+        `Expected "${fieldPath}" to be less than "${parsedValue}", but got "${fieldValue}"`,
+      );
+
+      break;
+
+    case '>=':
+      if (typeof fieldValue !== 'number' || typeof parsedValue !== 'number') {
+        throw new Error(`Operator ">=" is only supported for numeric fields.`);
+      }
+
+      assert.ok(
+        fieldValue >= parsedValue,
+
+        `Expected "${fieldPath}" to be greater than or equal to "${parsedValue}", but got "${fieldValue}"`,
+      );
+
+      break;
+
+    case '<=':
+      if (typeof fieldValue !== 'number' || typeof parsedValue !== 'number') {
+        throw new Error(`Operator "<=" is only supported for numeric fields.`);
+      }
+
+      assert.ok(
+        fieldValue <= parsedValue,
+
+        `Expected "${fieldPath}" to be less than or equal to "${parsedValue}", but got "${fieldValue}"`,
+      );
+
+      break;
+
+    default:
+      throw new Error(`Unsupported operator: "${operator}"`);
+  }
+};

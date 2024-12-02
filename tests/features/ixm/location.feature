@@ -83,15 +83,18 @@ Feature: Location Service
     #And match response.data[3].serviceAddress.geoCoordinates contains "POINT"
 
   # Scenario for boundary checks on pagination meta data
-  @ixm
+  @ixm @insprint
   Scenario Outline: Validate pagination meta information
     Given url '/location?skip=<skip>&limit=<limit>'
     When method get
     Then status 200
     And match response.meta.total == "#number"
+    Then match response.meta.total > 0
     And match response.meta.skip == <skip>
     And match response.meta.limit == <limit>
     And match response.data.length == 10
+    Then match response.meta.limit > 5
+    Then match response.meta.limit < 200
 
     Examples:
       | skip | limit |

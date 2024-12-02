@@ -198,6 +198,22 @@ For right hand side of matcher,we also have a few matching rules that can replac
 - "#ignore": ignore this property for comparison  
 - "#regexp /<myregex>/": property matches the provided regexp
 
+#### `Then match {} (!=|>|<|>=|<=) {json}` or `Then match {} (!=|>|<|>=|<=) {fixture}` or `Then match {} (!=|>|<|>=|<=) {string}` or `Then match {} (!=|>|<|>=|<=)`
+
+Matchers to compare the result of an API call to static or dynamic values using the following comparison operators: (`!=`, `>`, `<`, `>=`, `<=`). Note that the comparison is not a deep equal - it only matches the properties present on the right-hand side of the matcher.
+
+The options for calling are:
+- a fixed value or substitution value, for instance: `Then match response.meta.total > 100`
+
+### Examples of Usage
+- **Checking for Not Equal**: `Then match response.meta.total != 50`
+- **Checking for Greater Than**: `Then match response.meta.limit > 5`
+- **Checking for Less Than**: `Then match response.meta.limit < 200`
+- **Checking for Greater Than or Equal To**: `Then match response.meta.skip >= 0`
+- **Checking for Less Than or Equal To**: `Then match response.meta.limit <= 300`
+
+These examples demonstrate how to use each of the comparison operators (`!=`, `>`, `<`, `>=`, `<=`) to validate specific fields in the response against a given value.
+
 ### Reserved keywords
 
 | Keyword                   | Description   |
