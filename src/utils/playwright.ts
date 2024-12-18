@@ -20,7 +20,7 @@ const waitForPromise = <T>(promise: Promise<T>, timeout: number, msg: string) =>
     }, reject);
   });
 
-const timeout = 5_000;
+const timeout = 30_000;
 const scope = 'openid profile email';
 
 export const acquireTokenWithUsernamePassword = async ({

@@ -15,7 +15,7 @@ import assert from 'node:assert';
 import { execSync } from 'node:child_process';
 
 // Override default timetout, to have time to authenticate
-setDefaultTimeout(20 * 1000);
+setDefaultTimeout(60 * 1000);
 // Override default cucumber world
 setWorldConstructor(TestDataMemory);
 
