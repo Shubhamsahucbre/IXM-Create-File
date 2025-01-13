@@ -747,3 +747,59 @@ const operatorBasedValidateField = function (
       throw new Error(`Unsupported operator: "${operator}"`);
   }
 };
+
+//Step def to handle URL with query params
+
+Given(
+  'url {string} with query parameters {json}',
+  function (
+    this: TestDataMemory,
+    baseUrl: string,
+    queryParams: Record<string, any>,
+  ) {
+    if (!baseUrl) {
+      throw new Error('Base URL is required');
+    }
+
+    // Initialize or reset the URL
+    this.url = baseUrl;
+
+    // Construct query string dynamically
+    const queryString = Object.entries(queryParams)
+      .map(([key, value]) => {
+        let resolvedValue = value;
+
+        // Handle dynamic variables from the context if prefixed with "$"
+        if (typeof value === 'string' && value.startsWith('$')) {
+          const variableName = value.slice(1); // Remove '$' prefix
+          if (this.check(variableName)) {
+            resolvedValue = this.load(variableName);
+          } else {
+            throw new Error(
+              `Dynamic value for parameter '${key}' is undefined or not found in the context`,
+            );
+          }
+        }
+
+        // Validate the resolved value
+        if (
+          typeof resolvedValue !== 'string' &&
+          typeof resolvedValue !== 'number' &&
+          typeof resolvedValue !== 'boolean'
+        ) {
+          throw new Error(
+            `Invalid parameter type for '${key}': expected string, number, or boolean, but got ${typeof resolvedValue}`,
+          );
+        }
+
+        return `${encodeURIComponent(key)}=${encodeURIComponent(resolvedValue)}`;
+      })
+      .join('&');
+
+    // Append the query string to the base URL
+    this.url += this.url.includes('?') ? `&${queryString}` : `?${queryString}`;
+
+    // Debug the final URL
+    console.log(`Final URL with query parameters: ${this.url}`);
+  },
+);

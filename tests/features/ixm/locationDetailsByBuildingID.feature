@@ -91,3 +91,22 @@ Feature: Validate /location-details Endpoint
     Then status 200
       And match response.data[0].providerTenants[0].name == "#string"
       And match response.data[0].providerTenants[0].providerId == "#string"
+
+@ixm @ixm-476 @crossFunctional
+  Scenario Outline: Validate consistency between /location and /location-details
+    Given url '/location'
+    When method get
+    Then status 200
+      And match response.data[<index>].id == "<locationId>"
+
+    Given def bldgId = response.data[<index>].buildingId
+    Given url '/location-details' with query parameters { "buildingId": "$bldgId" , "region": "US"}
+
+    When method get
+    Then status 200
+      And match response.data == "#array"
+      And match response.data[0].foreignReferences[0].source == "#string"
+
+    Examples:
+      | index | locationId |
+      | 0     | LUS140664  |

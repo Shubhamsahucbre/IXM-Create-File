@@ -139,6 +139,42 @@ Allows to re-use features in a scenario, for instance cleanup of backend databas
 
 Example: Given call feature cleanup.feature
 
+
+#### `Given url {string} with query parameters {json}`
+
+Allows setting a URL with dynamic query parameters. The first parameter is the base URL, and the second parameter is a JSON object containing key-value pairs for query parameters.
+
+The query parameters support:
+- Static values (string, number, boolean)
+- Dynamic values using `$` prefix to reference variables from context
+
+Example with Static Query Parameters:
+```gherkin
+Given url '/location-details' with query parameters {"buildingId": "LUS140664", "skip": 0, "limit": 10}
+```
+This will construct: `/location-details?buildingId=LUS140664&skip=0&limit=10`
+
+Example with Dynamic Query Parameters:
+```gherkin
+Given def bldgId = "LUS140664"
+Given url '/location-details' with query parameters {"buildingId": "$bldgId", "skip": 0}
+```
+This will resolve `$bldgId` from context and construct: `/location-details?buildingId=LUS140664&skip=0`
+
+Notes:
+- Base URL is required
+- Query parameters must be string, number, or boolean
+- Dynamic values must be prefixed with `$` and exist in context
+- URL encoding is automatically handled
+- Multiple parameters are joined with `&`
+- If base URL already has query parameters (contains `?`), additional parameters are appended with `&`
+
+Error Handling:
+- Throws an error if the base URL is not provided.
+- Throws an error if a dynamic value is undefined or not found in the context.
+- Throws an error if a query parameter has an invalid type (not string, number, or boolean).
+
+
 #### `When wait for {int} seconds`
 
 Wait for X seconds, may be useful when API triggers async processes in background, for instance:
