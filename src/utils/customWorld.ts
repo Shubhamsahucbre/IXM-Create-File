@@ -9,6 +9,7 @@
 import { World, IWorldOptions } from '@cucumber/cucumber';
 import { addMinutes, addHours, startOfDay, endOfDay } from 'date-fns';
 import { roundToPreviousQuarter, roundToNextQuarter } from '../utils/date';
+import { Before, After } from '@cucumber/cucumber';
 
 export class TestDataMemory extends World {
   private memory;
@@ -17,10 +18,14 @@ export class TestDataMemory extends World {
   public authRedirectPath = '/login';
   public namespace = 'host';
   public url?: string;
+  public startTime?: number;
+  public responseTime?: number;
+
   public request?: Record<string, unknown> | FormData;
   public response?: Response & { data?: unknown };
   public method?: 'get' | 'post' | 'put' | 'delete';
   public headers: Record<string, string> = {};
+
   public date = {
     now: (props?: { dateOnly?: boolean; decimals: number }) => {
       const { dateOnly, decimals = 3 } = props ?? {};
@@ -47,12 +52,14 @@ export class TestDataMemory extends World {
         offsetHours,
       ).toISOString(),
   };
-
   constructor(options: IWorldOptions<Record<string, unknown>>) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     super(options);
     this.memory = new Map<string, unknown>();
     const { parameters } = options;
+    this.startTime = undefined; // Initialize startTime
+    this.responseTime = undefined; // Initialize responseTime
+
     // If calling another feature, the previous world is serialized, so de-serialize it
     if (parameters) {
       Object.keys(parameters).forEach((key) => {
@@ -139,3 +146,16 @@ export class TestDataMemory extends World {
     return this.memory.has(key);
   }
 }
+
+Before(function (this: TestDataMemory) {
+  this.startTime = undefined;
+  this.responseTime = undefined;
+});
+
+After(function (this: TestDataMemory) {
+  if (this.startTime !== undefined) {
+    this.responseTime = Date.now() - this.startTime;
+  } else {
+    console.error('startTime is undefined. Ensure it is being set correctly.');
+  }
+});

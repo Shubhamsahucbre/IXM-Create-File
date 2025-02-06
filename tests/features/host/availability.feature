@@ -14,7 +14,7 @@ Feature: Status Feed services
     When method post
     When wait for 2 seconds
     Then status 200
-    Then match response.ack == 'true
+    Then match response.ack == 'true'
   Examples: 
     | payload                     | 
     | xysensorUnoccupied.json     |

@@ -14,6 +14,10 @@ import { waitXSeconds } from '../utils/date';
 import assert from 'node:assert';
 import { execSync } from 'node:child_process';
 
+import fs, { readdirSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { createCanvas } from 'canvas';
+
 // Override default timetout, to have time to authenticate
 setDefaultTimeout(60 * 1000);
 // Override default cucumber world
@@ -252,6 +256,9 @@ When(
     }
     const body = this.request;
 
+    // Capture the start time
+    this.startTime = Date.now();
+
     if (method === 'put' || method === 'post') {
       if (!this.request) {
         throw new Error(
@@ -297,6 +304,9 @@ When(
         },
         this,
       );
+      // Capture the response time
+      this.responseTime = Date.now() - this.startTime;
+      console.log(`API call took ${this.responseTime}ms`);
       debug(
         this,
         `method ${method} response: ${JSON.stringify(this.response?.data)}`,
@@ -803,3 +813,227 @@ Given(
     console.log(`Final URL with query parameters: ${this.url}`);
   },
 );
+
+/**
+ * Recursively searches for a file by name in a given directory and its subdirectories.
+ * @param {string} dir - The base directory to start the search.
+ * @param {string} fileName - The name of the file to search for.
+ * @returns {string | null} - The full path to the file if found, otherwise null.
+ */
+function findFileByName(dir: string, fileName: string): string | null {
+  const files = readdirSync(dir);
+  //console.log(`Searching in directory: ${dir}`); // Log directory being searched
+
+  for (const file of files) {
+    const filePath = path.join(dir, file);
+    const stat = statSync(filePath);
+
+    if (stat.isDirectory()) {
+      //console.log(`Entering subdirectory: ${filePath}`); // Log subdirectory
+      const result = findFileByName(filePath, fileName);
+      if (result) return result;
+    } else if (file === fileName) {
+      console.log(`File found: ${filePath}`); // Log file found
+      return filePath;
+    }
+  }
+  return null;
+}
+
+Given(/^request \[(.*)\]$/, function (payloadString: string) {
+  // Convert the payloadString into a valid JSON array
+  const formattedPayload = `[${payloadString}]`;
+  try {
+    const payload = JSON.parse(formattedPayload);
+    if (Array.isArray(payload)) {
+      this.request = payload; // Assign the JSON array to the request
+      console.log(`Resolved payload: ${JSON.stringify(this.request)}`);
+    } else {
+      throw new Error('Invalid payload format: Expected a JSON array.');
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error('Error parsing JSON array payload:', error.message);
+    } else {
+      console.error('Error parsing JSON array payload:', error);
+    }
+    throw new Error('Invalid JSON array payload format.');
+  }
+});
+
+//create a similar step def to handle request from a json file. Request payload contains an array of objects and structured as a JSON array.
+//The file path is relative to the project root directory.
+//The file path is provided as a string in the step definition. Given request 'identityIDs.json
+Given(/^request '(.*)'$/, function (filePath: string) {
+  // Resolve the file path
+  //const resolvedFilePath = findFileByName(process.cwd(), filePath);
+  const resolvedFilePath = findFileByName(
+    path.join(process.cwd(), 'tests/fixtures'),
+    filePath,
+  );
+
+  if (resolvedFilePath) {
+    try {
+      const fileContent = fs.readFileSync(resolvedFilePath, 'utf8');
+      const payload = JSON.parse(fileContent);
+      if (Array.isArray(payload)) {
+        this.request = payload; // Assign the JSON array to the request
+        console.log(`Resolved payload: ${JSON.stringify(this.request)}`);
+      } else {
+        throw new Error('Invalid payload format: Expected a JSON array.');
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error('Error parsing JSON array payload:', error.message);
+      } else {
+        console.error('Error parsing JSON array payload:', error);
+      }
+      throw new Error('Invalid JSON array payload format.');
+    }
+  } else {
+    throw new Error(`File not found: ${filePath}`);
+  }
+});
+
+Then(
+  'response time <= {int}',
+  function (this: TestDataMemory, expectedTime: number) {
+    const actualTime = this.responseTime;
+
+    if (actualTime === undefined) {
+      throw new Error(
+        'Response time is not captured. Ensure it is being measured correctly.',
+      );
+    }
+
+    const actualTimeInSeconds = (actualTime / 1000).toFixed(2);
+    const expectedTimeInSeconds = (expectedTime / 1000).toFixed(2);
+
+    //call generateResponseTimeVisualization for the expected response time
+    generateResponseTimeVisualization(
+      this,
+      expectedTime,
+      'blue',
+      `Expected Response Time: <= ${expectedTimeInSeconds} seconds`,
+    );
+
+    if (actualTime > expectedTime) {
+      // Create an image or snapshot of the visualization for the actual response time
+      generateResponseTimeVisualization(
+        this,
+        actualTime,
+        'red',
+        `Actual Response Time: ${actualTimeInSeconds} seconds`,
+      );
+      throw new Error(
+        `Response time validation failed: Expected <= ${expectedTimeInSeconds} seconds, but got ${actualTimeInSeconds} seconds.`,
+      );
+    }
+    // biome-ignore lint/style/noUselessElse: <explanation>
+    else {
+      //visualization for the actual response time
+      // Create an image or snapshot of the visualization for the actual response time
+      generateResponseTimeVisualization(
+        this,
+        actualTime,
+        'green',
+        `Actual Response Time: ${actualTimeInSeconds} seconds`,
+      );
+    }
+  },
+);
+
+// Function to generate a random string of the specified length
+const generateRandomString = (length: number): string => {
+  const characters = '0123456789abcdef';
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  return result;
+};
+
+// Step definition to generate and save the payload
+Given(
+  'generate random payload with {int} records and save to {string}',
+  (numberOfRecords: number, relativeFilePath: string) => {
+    const recordLength = 24; // Length of "0552553017363c269a7c2931"
+    const payload = Array.from({ length: numberOfRecords }, () =>
+      generateRandomString(recordLength),
+    );
+
+    const absolutePath = path.resolve(
+      process.cwd(),
+      'tests/fixtures',
+      relativeFilePath,
+    );
+    const dir = path.dirname(absolutePath);
+
+    // Ensure the directory exists
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+
+    // Write the payload to the file
+    fs.writeFileSync(absolutePath, JSON.stringify(payload, null, 2));
+  },
+);
+
+Then('response contains text {string}', async function (expectedText: string) {
+  if (!this.response?.body) {
+    throw new Error('Response body is not available for validation.');
+  }
+  const responseText = await this.response.text();
+  if (typeof responseText !== 'string') {
+    throw new Error(
+      'Response body is not a string. Ensure the API response is returning raw text.',
+    );
+  }
+  if (!responseText.toLowerCase().includes(expectedText.toLowerCase())) {
+    throw new Error(
+      `Expected response text to contain "${expectedText}" but received "${responseText}"`,
+    );
+  }
+  console.log(
+    `Successfully validated that the response contains the expected text: "${expectedText}"`,
+  );
+  if (this.attach) {
+    this.attach(
+      `Successfully validated that the response contains the expected text: "${expectedText}"`,
+      'text/plain',
+    );
+  }
+});
+
+function generateResponseTimeVisualization(
+  world: TestDataMemory,
+  time: number,
+  fillColor: string,
+  fillText: string,
+) {
+  const canvas = createCanvas(400, 50);
+  const ctx = canvas.getContext('2d');
+
+  // Draw the background
+  ctx.fillStyle = 'lightgray';
+  ctx.fillRect(0, 0, 400, 50);
+
+  // Draw the actual response time bar
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(0, 0, Math.min(time, 400), 50);
+
+  // Draw the text
+  ctx.fillStyle = 'white';
+  ctx.font = '20px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(fillText, 200, 30);
+
+  // Convert the canvas to a data URL
+  const dataUrl = canvas.toDataURL();
+
+  // Attach the image to the report
+  if (world.attach) {
+    const base64Data = dataUrl.replace(/^data:image\/png;base64,/, '');
+    world.attach(Buffer.from(base64Data, 'base64'), 'image/png');
+  }
+}
