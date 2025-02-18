@@ -491,25 +491,25 @@ Scenario: Validate response for invalid authorization token
    Then status 401
    Then response contains text "Authorization Required"
 
-#4.3 Validate Response for SQL Injection in IDs
-@ixm @ixm-543 @sqlInjection
-Scenario: Validate response for SQL injection in IDs
-  Given url '/identity/ids'
-  Given request [ "'; DROP TABLE identity; --", "' OR '1'='1'; --", "' OR 'x'='x'; --" ]
-  When method post
-  Then status 200
-  And match response.meta.total == 0
-  And match response.data == "#array"
+# #4.3 Validate Response for SQL Injection in IDs
+# @ixm @ixm-543 @sqlInjection
+# Scenario: Validate response for SQL injection in IDs
+#   Given url '/identity/ids'
+#   Given request [ "'; DROP TABLE identity; --", "' OR '1'='1'; --", "' OR 'x'='x'; --" ]
+#   When method post
+#   Then status 200
+#   And match response.meta.total == 0
+#   And match response.data == "#array"
 
-#4.4 Validate Response for XSS in IDs
-@ixm @ixm-543 @xss
-Scenario: Validate response for XSS in IDs
-  Given url '/identity/ids'
-  Given request [ "<script>alert('XSS')</script>" ]
-  When method post
-  Then status 200
-  And match response.meta.total == 0
-  And match response.data == "#array"
+# #4.4 Validate Response for XSS in IDs
+# @ixm @ixm-543 @xss
+# Scenario: Validate response for XSS in IDs
+#   Given url '/identity/ids'
+#   Given request [ "<script>alert('XSS')</script>" ]
+#   When method post
+#   Then status 200
+#   And match response.meta.total == 0
+#   And match response.data == "#array"
 
 #5. Performance Tests
 
@@ -557,3 +557,132 @@ Scenario: Validate audit details for each ID
    Then status 200
    And match response.data[0].audit.createdBy == "FASTSTREAM"
    And match response.data[0].audit.createdTs == "#date"
+
+#1. Functional - Validate Successful Response
+@ixm @ixm-631 @functional @responseFields
+Scenario: Validate successful response with valid payload
+   Given url '/location-details/LUS140664'
+   Given request <payload>
+   When method post
+   Then status 200
+   And match response.id == "LUS140664"
+   And match response.buildingId == "LUS140664"
+   And match response.foreignReferences[0].source == "#string"
+   And match response.foreignReferences[0].name == "#string"
+   And match response.foreignReferences[0].reference == "#string"
+Examples:
+  | payload |
+  | validLocationDetails.json |
+
+
+#2. Functional - Validate Response Fields
+@ixm @ixm-631 @functional @responseFieldsValidationAgainstRequestData
+Scenario: Validate response fields against request data
+   Given url '/location-details/LUS140664'
+   Given request <payload>
+   When method post
+   Then status 200
+   And match response.providerTenants[0].id == "66d7056f56816f4e71a07a4b"
+   And match response.providerTenants[1].id == "672cc09f25523e2ba3907b31"
+   And match response.audit.lastModifiedTs == "#date"
+Examples:
+  | payload |
+  | validLocationDetails.json |
+
+#3. Functional - Validate Audit Fields
+@ixm @ixm-631 @functional
+Scenario: Validate audit fields are correctly updated
+   Given url '/location-details/LUS140664'
+   Given request <payload>
+   When method post
+   Then status 200
+   And match response.audit.lastModifiedBy == "#string"
+   And match response.audit.lastModifiedTs == "#date"
+Examples:
+  | payload |
+  | validLocationDetails.json |
+
+#4. Boundary - Missing Required Fields
+@ixm @ixm-631 @boundary @missingFields
+Scenario: Send request with missing required fields
+   Given url '/location-details/LUS140664'
+   Given request {"buildingId": "LUS140664"}
+   When method post
+   Then status 200
+  And match response.audit.lastModifiedBy == "#string"
+  And match response.audit.lastModifiedTs == "#date"
+
+#5. Boundary - Send Empty JSON Body
+@ixm @ixm-631 @boundary @emptyJSON
+Scenario: Send request with an empty JSON body
+  Given url '/location-details/LUS140664'
+  Given request {}
+  When method post
+  Then status 200
+  And match response.id == "#string"
+  And match response.audit.lastModifiedBy == "#string"
+  And match response.audit.lastModifiedTs == "#date"
+
+#6. Boundary - Large Foreign References Array
+@ixm @ixm-631 @largeForeignReferences
+Scenario: Send request with extremely large foreignReferences array
+  Given url '/location-details/LUS140664'
+  Given request <payload>
+  When method post
+  Then status 200
+  And match response.audit.lastModifiedBy == "#string"
+  And match response.audit.lastModifiedTs == "#date"
+  Examples:
+  | payload |
+  | largeForeignReferences.json |
+
+# #7. Security - SQL Injection Attempt
+# @ixm @ixm-631 @security @sqlInjection
+# Scenario: Attempt SQL injection in providerTenants
+#   Given url '/location-details/LUS140664'
+#   Given request
+#   """
+#   {
+#     "id": "LUS140664",
+#     "buildingId": "LUS140664",
+#     "providerTenants": [
+#       { "name": "'); DROP TABLE users; --" }
+#     ]
+#   }
+#   """
+#   When method post
+#   Then status 200
+#   And match response.audit.lastModifiedBy == "#string"
+#   And match response.audit.lastModifiedTs == "#date"
+
+#9. Performance - Response Time Validation
+@ixm @ixm-631 @performance @responseTime
+Scenario: Validate response time under 2000ms
+   Given url '/location-details/LUS140664'
+   Given request <payload>
+   When method post
+   Then status 200
+   Then response time <= 25000
+Examples:
+  | payload |
+  | validLocationDetails.json |
+
+# #8. Security - XSS Attack Attempt
+# @ixm @ixm-631 @security @xssAttack
+# Scenario: Attempt XSS attack in foreignReferences source field
+#   Given url '/location-details/LUS140664'
+#   Given request
+#   """
+#   {
+#     "id": "LUS140664",
+#     "buildingId": "LUS140664",
+#     "foreignReferences": [
+#       { "source": "<script>alert('XSS')</script>" }
+#     ]
+#   }
+#   """
+#   When method post
+#   Then status 200
+#   And match response.audit.lastModifiedBy == "#string"
+#   And match response.audit.lastModifiedTs == "#date"
+

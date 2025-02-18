@@ -13,7 +13,6 @@ import { query } from '../utils/apiClient';
 import { waitXSeconds } from '../utils/date';
 import assert from 'node:assert';
 import { execSync } from 'node:child_process';
-
 import fs, { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { createCanvas } from 'canvas';
