@@ -978,24 +978,81 @@ Given(
   },
 );
 
+// Then('response contains text {string}', async function (expectedText: string) {
+//   if (!this.response?.body) {
+//     throw new Error('Response body is not available for validation.');
+//   }
+//   const responseText = await this.response.text();
+//   if (typeof responseText !== 'string') {
+//     throw new Error(
+//       'Response body is not a string. Ensure the API response is returning raw text.',
+//     );
+//   }
+//   if (!responseText.toLowerCase().includes(expectedText.toLowerCase())) {
+//     throw new Error(
+//       `Expected response text to contain "${expectedText}" but received "${responseText}"`,
+//     );
+//   }
+//   console.log(
+//     `Successfully validated that the response contains the expected text: "${expectedText}"`,
+//   );
+//   if (this.attach) {
+//     this.attach(
+//       `Successfully validated that the response contains the expected text: "${expectedText}"`,
+//       'text/plain',
+//     );
+//   }
+// });
+
 Then('response contains text {string}', async function (expectedText: string) {
   if (!this.response?.body) {
     throw new Error('Response body is not available for validation.');
   }
-  const responseText = await this.response.text();
+
+  let responseText: string;
+
+  // Ensure the response is only read once
+  if (!this.responseBody) {
+    try {
+      // Try to parse response as JSON first
+      const responseJson = await this.response.json();
+      if (typeof responseJson === 'object' && responseJson.text) {
+        responseText = responseJson.text;
+      } else {
+        responseText = JSON.stringify(responseJson);
+      }
+    } catch (error) {
+      // If parsing as JSON fails, read it as text
+      responseText = await this.response.text();
+    }
+    // Store the parsed response to avoid multiple reads
+    this.responseBody = responseText;
+  } else {
+    responseText = this.responseBody;
+  }
+
   if (typeof responseText !== 'string') {
+    throw new Error('Response body is not a valid string.');
+  }
+
+  // Normalize line breaks and whitespace for better matching
+  const normalizedResponseText = responseText
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+  const normalizedExpectedText = expectedText
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  if (!normalizedResponseText.includes(normalizedExpectedText)) {
     throw new Error(
-      'Response body is not a string. Ensure the API response is returning raw text.',
+      `Expected response text to contain "${expectedText}" but it was not found.`,
     );
   }
-  if (!responseText.toLowerCase().includes(expectedText.toLowerCase())) {
-    throw new Error(
-      `Expected response text to contain "${expectedText}" but received "${responseText}"`,
-    );
-  }
+
   console.log(
     `Successfully validated that the response contains the expected text: "${expectedText}"`,
   );
+
   if (this.attach) {
     this.attach(
       `Successfully validated that the response contains the expected text: "${expectedText}"`,
