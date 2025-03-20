@@ -1,0 +1,36 @@
+{
+  "id": "LUS140664",
+  "buildingId": "LUS140664",
+  "foreignReferences": [
+    { "source": "ENVOY", "name": "locationId", "reference": "263089" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263090" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263091" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263092" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263093" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263094" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263095" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263096" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263097" },
+    { "source": "ENVOY", "name": "locationId", "reference": "263098" }
+  ],
+  "providerTenants": [
+    {
+      "id": "66d7056f56816f4e71a07a4b",
+      "providerAlternateId": "AZURE",
+      "providerId": "66d6d28456816f4e71a07a4a",
+      "name": "CBRE Azure Tenant"
+    },
+    {
+      "id": "672cc09f25523e2ba3907b31",
+      "providerAlternateId": "ENVOY",
+      "providerId": "672cc01325523e2ba3907b30",
+      "name": "Envoy Ixm Sandbox"
+    }
+  ],
+  "audit": {
+    "createdBy": "LAPS",
+    "createdTs": "2024-10-03T13:06:08.691604Z",
+    "lastModifiedBy": "william.simpson@cbre.com",
+    "lastModifiedTs": "2025-01-21T20:46:06.579933Z"
+  }
+}

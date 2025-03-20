@@ -1,0 +1,25 @@
+{
+  "id": "LUS140664",
+  "buildingId": "LUS140664",
+  "foreignReferences": [
+    {
+      "source": "ENVOY",
+      "name": "locationId",
+      "reference": "263089"
+    }
+  ],
+  "providerTenants": [
+    {
+      "id": "66d7056f56816f4e71a07a4b",
+      "providerId": "66d6d28456816f4e71a07a4a",
+      "providerAlternateId": "AZURE",
+      "name": "CBRE Azure Tenant"
+    },
+    {
+      "id": "672cc09f25523e2ba3907b31",
+      "providerId": "672cc01325523e2ba3907b30",
+      "providerAlternateId": "ENVOY",
+      "name": "Envoy Ixm Sandbox"
+    }
+  ]
+}
