@@ -51,4 +51,19 @@ Scenario: List All Identities
       And match response.data[0].parentId == "#string"
       And match response.data[0].type == "#string"
       And match response.data[0].tenantId == "#string"
-      
+
+  @IXM-1503
+# Endpoint: GET /identity/{identityId}/prompt
+# This endpoint is to retrieve list of all Prompts associated to an Identity
+Scenario: List All Identities
+    Given headers {"Content-Type": "application/json","Authorization":"","x-id-token":""}
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+    When method get
+    Then status 200
+    Then match response is array
+    And match response[0].id == "#uuid"
+    And match response[0].type == "#string"
+    And match response[0].buildingId == "#string"
+    And match response[0].persona == "#string"
+    And match response[0].content == "#string"
+    And match response[0].schedule == "#string"

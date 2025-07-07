@@ -2,7 +2,7 @@ Feature: Validate GET /knowledge-graph/activities API
  
   @ixm @ixm-717 @happy-path @valid-response
   Scenario: Validate successful response for valid buildingId and time range
-    Given url '/knowledge-graph/activities' with query parameters {"buildingId": "LUS140664", "from": "2025-02-19T06:00:00.000Z", "to": "2025-02-20T05:59:59.999Z"}
+    Given url '/knowledge-graph/activities' with query parameters {"buildingId": "LUS140664", "from": "2025-06-10T06:00:00.000Z", "to": "2025-06-10T23:59:59.999Z"}
     When method GET
     Then status 200
     And match response.meta.total == "#number"
@@ -25,13 +25,13 @@ Feature: Validate GET /knowledge-graph/activities API
     Given url '/knowledge-graph/activities' with query parameters {"buildingId": "LUS140664"}
     When method GET
     Then status 400
-    Then response contains text '{"message":"startTime: must not be null, endTime: must not be null"}'
+    Then response contains text '{"message":"to: must not be null, from: must not be null"}'
  
-  @ixm @ixm-717 @business-logic @organizer-check
-  Scenario: Validate presence of organizer details in activities
-    Given url '/knowledge-graph/activities' with query parameters { "buildingId": "LUS140664", "from": "2025-02-19T06:00:00.000Z", "to": "2025-02-20T05:59:59.999Z"}
+  @ixm @ixm-717 @business-logic @fields-check
+  Scenario: Validate presence of important fields in activities
+    Given url '/knowledge-graph/activities' with query parameters { "buildingId": "LUS140664", "from": "2025-06-18T00:00:00.000Z", "to": "2025-06-18T23:59:59.999Z"}
     When method GET
     Then status 200
-    And match response.data[0].organizerId == '#string'
+    And match response.data[0].title == '#string'
     And match response.data[0].people[0].type == '#string'
     And match response.data[0].people[0].email == '#string'

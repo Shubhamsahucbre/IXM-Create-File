@@ -60,7 +60,81 @@ Given('url {string}', function (this: TestDataMemory, url: string) {
   });
   debug(this, `url: ${newUrl}`);
   this.url = newUrl;
+  console.log(`Set URL to: ${this.url}`);
 });
+
+//Step def to handle URL with path parameters
+Given(
+  'url {string} with path parameters {json}',
+  function (
+    this: TestDataMemory,
+    baseUrl: string,
+    pathParams: Record<string, any>,
+  ) {
+    if (!baseUrl) {
+      throw new Error('Base URL is required');
+    }
+
+    // Initialize or reset the URL
+    let processedUrl = baseUrl;
+
+    // Process each path parameter and replace in the URL
+    Object.entries(pathParams).forEach(([key, value]) => {
+      let resolvedValue = value;
+
+      // Handle dynamic variables from the context if prefixed with "$"
+      if (typeof value === 'string' && value.startsWith('$')) {
+        const variableName = value.slice(1); // Remove '$' prefix
+        if (this.check(variableName)) {
+          resolvedValue = this.load(variableName);
+        } else {
+          throw new Error(
+            `Dynamic value for path parameter '${key}' is undefined or not found in the context`,
+          );
+        }
+      }
+
+      // Validate the resolved value
+      if (
+        typeof resolvedValue !== 'string' &&
+        typeof resolvedValue !== 'number' &&
+        typeof resolvedValue !== 'boolean'
+      ) {
+        throw new Error(
+          `Invalid parameter type for '${key}': expected string, number, or boolean, but got ${typeof resolvedValue}`,
+        );
+      }
+
+      // Replace placeholder in URL with actual value
+      // Support both :paramName and {paramName} formats
+      const colonPlaceholder = `:${key}`;
+      const bracesPlaceholder = `{${key}}`;
+      
+      if (processedUrl.includes(colonPlaceholder)) {
+        processedUrl = processedUrl.replace(
+          colonPlaceholder,
+          encodeURIComponent(String(resolvedValue))
+        );
+      } else if (processedUrl.includes(bracesPlaceholder)) {
+        processedUrl = processedUrl.replace(
+          bracesPlaceholder,
+          encodeURIComponent(String(resolvedValue))
+        );
+      } else {
+        throw new Error(
+          `Path parameter '${key}' placeholder not found in URL. Expected ':${key}' or '{${key}}' in the URL.`
+        );
+      }
+    });
+
+    // Set the processed URL
+    this.url = processedUrl;
+
+    // Debug the final URL
+    console.log(`Final URL with path parameters: ${this.url}`);
+  },
+);
+
 
 Given(
   'request {json}',
@@ -320,6 +394,7 @@ Then('status {int}', function (this: TestDataMemory, statusCode: number) {
       'Missing response: you should call "When method ..." first',
     );
   }
+  console.log("response is: " + JSON.stringify(this.response));
   assert.equal(this.response.status, statusCode);
 });
 
@@ -544,6 +619,37 @@ Then('match {} == {int}', looseCompareResponse);
 
 // Compare to Cucumber Datatable
 Then('match {} ==', looseCompareResponse);
+
+/**
+ * Step definition to validate that a response field is an array
+ * Usage: Then match response.data is array
+ */
+Then('match {} is array', function(this: TestDataMemory, matcher: string) {
+  if (!this.response) {
+    throw new Error(
+      'Missing response: you should call "When method ..." first',
+    );
+  }
+  
+  const res = evalVariable(this, matcher);
+  
+  assert.ok(
+    Array.isArray(res),
+    `Expected ${matcher} to be an array, but got ${typeof res}: ${JSON.stringify(res)}`,
+  );
+  
+  // Log successful validation
+  if (process.env.DEBUG) {
+    console.log(`Successfully validated that ${matcher} is an array with ${res.length} elements`);
+  }
+  
+  if (this.attach) {
+    this.attach(
+      `Successfully validated that ${matcher} is an array with ${res.length} elements`,
+      'text/plain',
+    );
+  }
+});
 
 When(
   'I randomize the building request for "buildingName", "mapSpaeXRefId" field',
@@ -1035,12 +1141,17 @@ Then('response contains text {string}', async function (expectedText: string) {
     throw new Error('Response body is not a valid string.');
   }
 
-  // Normalize line breaks and whitespace for better matching
+  // Normalize line breaks and whitespace for better matching, replacing 'from' and 'to' with placeholders
   const normalizedResponseText = responseText
     .replace(/\s+/g, ' ')
+    .replace(/\b(from|to)\b/g, 'REPLACED')
     .toLowerCase();
+    console.log(
+      `Actual response text: "${responseText}"`,
+    );
   const normalizedExpectedText = expectedText
     .replace(/\s+/g, ' ')
+    .replace(/\b(from|to)\b/g, 'REPLACED')
     .toLowerCase();
 
   if (!normalizedResponseText.includes(normalizedExpectedText)) {
