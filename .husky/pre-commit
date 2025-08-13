@@ -1,9 +1,3 @@
-#!/usr/bin/env sh
-# Guard husky helper (works even if .husky/_/husky.sh is missing)
-if [ -f "$(dirname -- "$0")/_/husky.sh" ]; then
-  . "$(dirname -- "$0")/_/husky.sh"
-fi
-
 # Fail fast
 set -e
 
