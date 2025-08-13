@@ -8,6 +8,39 @@
       "console": "integratedTerminal",
       "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
       "args": ["--exit", "--profile", "selfTest"]
+    },
+    {
+      "name": "Debug a Feature",
+      "type": "node",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
+       "cwd": "${workspaceFolder}",
+      "args": [
+        "tests/features/ixm/personService.feature",
+        "--tags", "@toDebug",
+        "--require-module", "ts-node/register",
+        "--require", "src/**/*.ts"
+      ],
+      "env": {
+        "DEBUG": "true"
+      },
+      "skipFiles": ["<node_internals>/**", "node_modules/**"]
+    },
+    {
+      "name": "Debug IXM Tests",
+      "type": "node",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
+      "args": [
+        "tests/features/ixm/*.feature",
+        "--tags", "@toDebug"
+      ],
+      "env": {
+        "DEBUG": "true"
+      },
+      "skipFiles": ["<node_internals>/**"]
     }
   ]
 }
