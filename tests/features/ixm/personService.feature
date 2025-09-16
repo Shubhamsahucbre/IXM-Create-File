@@ -32,7 +32,7 @@ Feature: Person Service
   # This endpoint is to Search & retrieve list of all identities
   Scenario: List All Identities
     Given headers {"Authorization":"","x-id-token":""}
-    Given url '/ixm/identity'
+    Given url '/identity'
     When method get
     Then status 200
       And match response ==
@@ -47,10 +47,10 @@ Feature: Person Service
       And match response.meta.limit == "#number"
 
       And match response.data[0].id == "#regexp ^[0-9a-f]{24}$"
-      And match response.data[0].name == "#string"
-      And match response.data[0].parentId == "#string"
-      And match response.data[0].type == "#string"
-      And match response.data[0].tenantId == "#string"
+      And match response.data[0].email == "#string"
+      And match response.data[0].firstName == "#string"
+      And match response.data[0].lastName == "#string"
+      And match response.data[0].fullName == "#string"
 
   @getPrompt
   # Endpoint: GET /identity/{identityId}/prompt
