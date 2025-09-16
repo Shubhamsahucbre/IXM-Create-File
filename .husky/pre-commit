@@ -1,5 +1,20 @@
-## Verify linting
-npx lint-staged
+# Fail fast
+set -e
 
-## Verify Typescript correctness
-npx tsc --noEmit
+# Ensure Node is available (support nvm if used)
+if ! command -v node >/dev/null 2>&1; then
+  if [ -s "$HOME/.nvm/nvm.sh" ]; then
+    . "$HOME/.nvm/nvm.sh"
+    nvm use --silent >/dev/null 2>&1 || true
+  fi
+fi
+
+# If Node is still missing, explain and exit
+if ! command -v node >/dev/null 2>&1; then
+  echo "husky: Node.js not found in PATH during pre-commit. Ensure Node is installed and available, or run commit with --no-verify." >&2
+  exit 127
+fi
+
+# Run local binaries directly (no npx)
+./node_modules/.bin/lint-staged
+./node_modules/.bin/tsc --noEmit
