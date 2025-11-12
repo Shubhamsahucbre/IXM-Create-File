@@ -377,9 +377,8 @@ Given('request with variables', function (this: TestDataMemory, docString: strin
   } catch (error) {
     if (error instanceof Error) {
       throw new Error(`Invalid JSON in request body: ${error.message}`);
-    } else {
-      throw new Error('Invalid JSON in request body.');
     }
+    throw new Error('Invalid JSON in request body.');
   }
 
   console.log('Processed request body:', JSON.stringify(this.request, null, 2));
@@ -469,66 +468,67 @@ Then('status {int}', function (this: TestDataMemory, statusCode: number) {
       'Missing response: you should call "When method ..." first',
     );
   }
-  console.log("response is: " + JSON.stringify(this.response));
+  console.log(`response is: ${JSON.stringify(this.response)}`);
   assert.equal(this.response.status, statusCode);
 });
 
 // Compare values
 const compareValues = (source: any, target: any, dataMemory?: TestDataMemory) => {
   // Handle variable references with $ prefix
+  let resolvedSource = source;
   if (typeof source === 'string' && source.startsWith('$') && dataMemory) {
     const variableName = source.slice(1); // Remove '$' prefix
     const variableValue = dataMemory.load(variableName);
     if (variableValue !== undefined) {
-      source = variableValue;
+      resolvedSource = variableValue;
     }
   }
   
-  if (source === '#notnull') {
+  if (resolvedSource === '#notnull') {
     assert.ok(target, `"${target}" is not defined or is null`);
-  } else if (source === '#null') {
+  } else if (resolvedSource === '#null') {
     assert.ok(target === null, `"${target}" is not null`);
-  } else if (source === '#date') {
+  } else if (resolvedSource === '#date') {
     assert.ok(
       (target as string).match(
         /(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))/,
       ),
       `"${target}" is not a date string`,
     );
-  } else if (typeof source === 'string' && source.startsWith('#regexp ')) {
-    const regexp = source.replace('#regexp ', '');
+  } else if (typeof resolvedSource === 'string' && resolvedSource.startsWith('#regexp ')) {
+    const regexp = resolvedSource.replace('#regexp ', '');
     assert.ok(
       (target as string).match(regexp),
       `"${target}" is not match regexp ${regexp}`,
     );
-  } else if (source === '#ignore') {
+  } else if (resolvedSource === '#ignore') {
     // do nothing
-  } else if (source === '#array') {
+  } else if (resolvedSource === '#array') {
     assert.ok(Array.isArray(target), `"${target}" is not an array`);
-  } else if (source === '#object') {
+  } else if (resolvedSource === '#object') {
     assert.ok(
       target && typeof target === 'object',
       `"${target}" is not an object`,
     );
-  } else if (source === '#boolean') {
+  } else if (resolvedSource === '#boolean') {
     assert.ok(
       typeof target === 'boolean',
       `"${target}" is not a boolean`,
     );
-  } else if (source === '#number') {
+  } else if (resolvedSource === '#number') {
     assert.ok(typeof target === 'number', `"${target}" is not a number`);
-  } else if (source === '#string') {
+  } else if (resolvedSource === '#string') {
     assert.ok(target !== undefined && target !== null && typeof target === 'string', `"${target}" is not a string`);
-  } else if (source === '#uuid') {
+  } else if (resolvedSource === '#uuid') {
     assert.ok(
       target && typeof target === 'string' && (target as string).match(/[a-z,0-9,-]{36,36}$/gm),
       `"${target}" is not a uuid`,
     );
-  } else if (source === '#optional') {
+  } else if (resolvedSource === '#optional') {
     // Allow undefined/null values - skip validation
     return;
   } else {
-    assert.equal(source, target);
+    assert.equal(resolvedSource, target);
   }
 };
 
@@ -1383,7 +1383,7 @@ Then('debug variable {word}', function (this: TestDataMemory, variableName: stri
 });
 
 Then('debug response', function (this: TestDataMemory) {
-  console.log(`🔍 DEBUG RESPONSE:`, {
+  console.log('🔍 DEBUG RESPONSE:', {
     status: this.response?.status,
     data: JSON.stringify(this.response?.data, null, 2)
   });

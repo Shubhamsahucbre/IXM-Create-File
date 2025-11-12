@@ -1,6 +1,9 @@
 # Fail fast
 set -e
 
+# Add Homebrew to PATH (for macOS)
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+
 # Ensure Node is available (support nvm if used)
 if ! command -v node >/dev/null 2>&1; then
   if [ -s "$HOME/.nvm/nvm.sh" ]; then
