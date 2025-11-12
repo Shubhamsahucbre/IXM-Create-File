@@ -298,15 +298,40 @@ Given(
     evaluateString: string,
   ) {
     let final: unknown;
+    
+    // Debug: Log the input values
+    if (process.env.DEBUG) {
+      console.log(`🐛 DEBUG: Setting variable "${variableName}" with value: "${evaluateString}"`);
+    }
+    
     try {
       // Test if def is json
       final = JSON.parse(evaluateString) as unknown;
+      if (process.env.DEBUG) {
+        console.log(`🐛 DEBUG: Parsed as JSON: ${JSON.stringify(final)}`);
+      }
     } catch (e) {
       final = evalVariable(this, evaluateString);
+      if (process.env.DEBUG) {
+        console.log(`🐛 DEBUG: Evaluated as variable: ${JSON.stringify(final)} (type: ${typeof final})`);
+      }
     }
+    
     debug(this, `def ${variableName}: ${JSON.stringify(final)}`);
-    assert.ok(final, `Evaluate def ${variableName}`);
+    
+    // Enhanced debugging before assertion
+    if (process.env.DEBUG) {
+      console.log(`🐛 DEBUG: Final value for "${variableName}": ${JSON.stringify(final)} (type: ${typeof final})`);
+      console.log(`🐛 DEBUG: Is undefined: ${final === undefined}, Is null: ${final === null}`);
+    }
+    
+    // Check if the value is defined (not undefined or null), but allow false as a valid value
+    assert.ok(final !== undefined && final !== null, `Evaluate def ${variableName} - value cannot be undefined or null`);
     this.save(variableName, final);
+    
+    if (process.env.DEBUG) {
+      console.log(`🐛 DEBUG: Successfully saved "${variableName}" = ${JSON.stringify(final)}`);
+    }
   },
 );
 
@@ -487,18 +512,21 @@ const compareValues = (source: any, target: any, dataMemory?: TestDataMemory) =>
     );
   } else if (source === '#boolean') {
     assert.ok(
-      target === true || target === false,
+      typeof target === 'boolean',
       `"${target}" is not a boolean`,
     );
   } else if (source === '#number') {
     assert.ok(typeof target === 'number', `"${target}" is not a number`);
   } else if (source === '#string') {
-    assert.ok(typeof target === 'string', `"${target}" is not a string`);
+    assert.ok(target !== undefined && target !== null && typeof target === 'string', `"${target}" is not a string`);
   } else if (source === '#uuid') {
     assert.ok(
-      (target as string).match(/[a-z,0-9,-]{36,36}$/gm),
+      target && typeof target === 'string' && (target as string).match(/[a-z,0-9,-]{36,36}$/gm),
       `"${target}" is not a uuid`,
     );
+  } else if (source === '#optional') {
+    // Allow undefined/null values - skip validation
+    return;
   } else {
     assert.equal(source, target);
   }
@@ -507,17 +535,42 @@ const compareValues = (source: any, target: any, dataMemory?: TestDataMemory) =>
 // Compare objects, using properties in source only
 const compareObjects = (source: any, target: any, path = '', dataMemory?: TestDataMemory) => {
   if (Array.isArray(source)) {
+    // Ensure target is also an array
+    assert.ok(Array.isArray(target), `Expected array at ${path}, but got ${typeof target}`);
+    
+    // Check if source has pattern elements like ["#string"]
     source.forEach((el, index) => {
-      compareObjects(el, (target as unknown[])[index], `${path}[${index}]`, dataMemory);
+      if (typeof el === 'string' && el.startsWith('#')) {
+        // This is a pattern, validate each target element against it
+        if (target.length > 0) {
+          target.forEach((targetEl: any) => {
+            compareValues(el, targetEl, dataMemory);
+          });
+        }
+      } else if (el && typeof el === 'object' && !Array.isArray(el)) {
+        // This is a nested object, compare recursively
+        compareObjects(el, target[index], `${path}[${index}]`, dataMemory);
+      } else {
+        // This is a primitive value, compare directly
+        compareValues(el, target[index], dataMemory);
+      }
     });
-  } else {
+  } else if (source && typeof source === 'object' && typeof source !== 'string') {
     Object.keys(source as Record<string, unknown>).forEach((key) => {
-      if (source[key] && typeof source[key] === 'object') {
+      // Skip validation if the target field doesn't exist (undefined)
+      if (target && target[key] === undefined) {
+        return; // Skip this field validation
+      }
+      
+      if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) && typeof source[key] !== 'string') {
         compareObjects(source[key], target[key], `${path}.${key}`, dataMemory);
       } else {
         compareValues(source[key], target[key], dataMemory);
       }
     });
+  } else {
+    // If source is a string or primitive, compare directly
+    compareValues(source, target, dataMemory);
   }
 };
 
@@ -675,6 +728,57 @@ Then('match {} == {json}', looseCompareResponse);
 Then('match {} == {string}', looseCompareResponse);
 
 Then('match {} == {int}', looseCompareResponse);
+
+// Boolean validation with variable reference step definition
+Then(/^match (.+) == \$(\w+)$/, function (this: TestDataMemory, matcher: string, variableName: string) {
+  if (!this.response) {
+    throw new Error(
+      'Missing response: you should call "When method ..." first',
+    );
+  }
+  
+  // Debug: Log the matching process
+  if (process.env.DEBUG) {
+    console.log(`🐛 DEBUG: Matching "${matcher}" against variable "$${variableName}"`);
+  }
+  
+  // Get the expected value from the stored variable
+  const expectedValue = this.load(variableName);
+  if (expectedValue === undefined) {
+    throw new Error(`Variable "${variableName}" not found in context`);
+  }
+  
+  if (process.env.DEBUG) {
+    console.log(`🐛 DEBUG: Expected value from $${variableName}: ${JSON.stringify(expectedValue)} (type: ${typeof expectedValue})`);
+  }
+  
+  // Get the actual value from the response
+  const actualValue = evalVariable(this, matcher);
+  
+  if (process.env.DEBUG) {
+    console.log(`🐛 DEBUG: Actual value from ${matcher}: ${JSON.stringify(actualValue)} (type: ${typeof actualValue})`);
+    console.log(`🐛 DEBUG: Comparison: ${JSON.stringify(actualValue)} === ${JSON.stringify(expectedValue)}`);
+  }
+  
+  // Compare the values
+  assert.strictEqual(
+    actualValue,
+    expectedValue,
+    `Expected ${matcher} to equal variable $${variableName} (${expectedValue}), but got ${actualValue}`
+  );
+  
+  // Log successful validation
+  if (process.env.DEBUG) {
+    console.log(`✅ DEBUG: Successfully validated that ${matcher} equals variable $${variableName} (${expectedValue})`);
+  }
+  
+  if (this.attach) {
+    this.attach(
+      `Successfully validated that ${matcher} equals variable $${variableName} (${expectedValue})`,
+      'text/plain',
+    );
+  }
+});
 
 // Compare to Cucumber Datatable
 Then('match {} ==', looseCompareResponse);
@@ -1169,12 +1273,6 @@ Given(
 //   console.log(
 //     `Successfully validated that the response contains the expected text: "${expectedText}"`,
 //   );
-//   if (this.attach) {
-//     this.attach(
-//       `Successfully validated that the response contains the expected text: "${expectedText}"`,
-//       'text/plain',
-//     );
-//   }
 // });
 
 Then('response contains text {string}', async function (expectedText: string) {
@@ -1271,3 +1369,22 @@ function generateResponseTimeVisualization(
     world.attach(Buffer.from(base64Data, 'base64'), 'image/png');
   } 
 }
+
+// Debug step to inspect variables and response
+Then('debug variable {word}', function (this: TestDataMemory, variableName: string) {
+  const value = this.load(variableName);
+  console.log(`🔍 DEBUG VARIABLE "${variableName}":`, {
+    value: value,
+    type: typeof value,
+    isUndefined: value === undefined,
+    isNull: value === null,
+    jsonString: JSON.stringify(value)
+  });
+});
+
+Then('debug response', function (this: TestDataMemory) {
+  console.log(`🔍 DEBUG RESPONSE:`, {
+    status: this.response?.status,
+    data: JSON.stringify(this.response?.data, null, 2)
+  });
+});

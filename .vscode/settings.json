@@ -14,8 +14,9 @@
   "typescript.implementationsCodeLens.enabled": true,
   "typescript.referencesCodeLens.enabled": true,
   "typescript.tsdk": "./node_modules/typescript/lib",
+  // Cucumber autocomplete settings
   "cucumberautocomplete.steps": ["src/steps/**/*.steps.ts"],
-  "cucumberautocomplete.syncfeatures": "src/features/**/*.feature",
+  "cucumberautocomplete.syncfeatures": "tests/features/**/*.feature",
   "cucumberautocomplete.strictGherkinCompletion": true,
   "cucumberautocomplete.strictGherkinValidation": true,
   "cucumberautocomplete.smartSnippets": true,

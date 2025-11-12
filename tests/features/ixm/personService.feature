@@ -69,7 +69,7 @@ Feature: Person Service
       And match response[0].content == "#string"
       And match response[0].schedule == "#string"
 
-  @getPromptnegative
+  @getPromptnegative @get
   # Endpoint: GET /identity/{identityId}/prompt
   # This endpoint is to retrieve list of all Prompts associated to an Identity
   Scenario: List All types of Prompts based on IdentityId
@@ -84,7 +84,7 @@ Feature: Person Service
       | fbdeefae6bafc1a219988ed56 |
 
 
-  @bookmarkPrompt
+  @bookmarkPrompt @get
   # Endpoint: POST /identity/{identityId}/prompt
   # This endpoint is to Bookmark Prompt associated to an Identity
   Scenario: Bookmark Prompt based on IdentityId
@@ -123,7 +123,7 @@ Feature: Person Service
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building |
 
 
-  @schedulePrompt
+  @schedulePrompt @get
   # Endpoint: POST /identity/{identityId}/prompt
   # This endpoint is to schedule Prompt associated to an Identity
   Scenario: Schedule Prompt based on IdentityId
@@ -163,7 +163,7 @@ Feature: Person Service
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building |
 
 
-  @schedulePrompt @updatePrompt @deletePrompt
+  @schedulePrompt @updatePrompt @deletePrompt @get
   # Endpoint: PUT /identity/{identityId}/prompt
   # This endpoint is to update Prompt using id, associated to an Identity
   Scenario: Schedule Update and Delete Prompt based on IdentityId
@@ -232,7 +232,7 @@ Feature: Person Service
       | buildingId | persona        | content                           | schedule    | updatedContent                   | updatedSchedule |
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building | FREQ=WEEKLY | how many visitors arriving today | FREQ=MONTHLY    |
 
-  @get_allOrg_details
+  @get_allOrg_details @get
   # Endpoint: GET /ixm/organization
   # This endpoint is to get All Organization details
   Scenario: Get All Organization details
@@ -241,7 +241,7 @@ Feature: Person Service
     When method get
     Then status 200
 
-  @get_org_details_byOrgId
+  @get_org_details_byOrgId @get
   # Endpoint: GET /organization/{organizationId}
   # This endpoint is to get Organization details by organizationId
   Scenario: Get Organization details by organizationId
@@ -267,6 +267,7 @@ Feature: Person Service
       """
     Examples:
       | organizationId           |
+      #| 67b70167901e9a67bc3baed5 |
       | 67613c760d3e7b682ff2dd1f |
 
 
@@ -311,7 +312,8 @@ Feature: Person Service
       | organizationId           | alternateId | name          | type    |
       | 67613c760d3e7b682ff2dd1f | US          | United States | COUNTRY |
 
-  @updateRecertifier_byOrgId
+
+  @updateRecertifier_byOrgId @get
   # Endpoint: UPDATE /organization/{organizationId}/recertifier
   # This endpoint is to update recertifier by organizationId
   Scenario: Update recertifier by organizationId
@@ -358,3 +360,67 @@ Feature: Person Service
     Examples:
       | organizationId           | email              | firstName | lastName | identityId               |
       | 6793469ce0e6026f78c37115 | host.test@cbre.com | Host      | Test     | fbdeefae6bafc1a219988ed5 |
+  # 67b70167901e9a67bc3baed5
+
+  #********** IDENTITY DETAILS  **********
+
+  @get_Identity_details_byIdentityId @get @toDebug
+  # Endpoint: GET /identity/{identityId}
+  # This endpoint is to get Identity details by identityId
+  Scenario: Get identity details by identityId
+    Given headers {"Authorization": "", "x-id-token": ""}
+    Given url '/identity/{identityId}' with path parameters {"identityId": "<identityId>"}
+    When method get
+    Then status 200
+      And match response == ixm/location/identity.json
+
+    Examples:
+      | identityId               |
+      | fbdeefae6bafc1a219988ed5 |
+
+  @updatepreferences_byidentityId
+  # Endpoint: UPDATE /identity/{identityId}/preferences
+  # This endpoint is to update identity preferences by identityId
+  Scenario: Update identity preferences by identityId
+    Given headers {"Authorization": "", "x-id-token": ""}
+    Given url '/identity/{identityId}/preferences' with path parameters {"identityId": "<identityId>"}
+    Given def emailSummary = <dailySummaryByEmail>
+    Given request with variables
+      """
+      {
+        "defaultBuildingId": "<buildingId>",
+        "temperatureUnit": "<temperatureUnit>",
+        "subscriptions": {
+          "dailySummaryByEmail": $emailSummary
+        },
+        "isOnBoarded": true
+      }
+      """
+    When method put
+    Then status 200
+      And match response == ixm/location/identity.json
+      And match response.id == "<identityId>"
+      And match response.preferences.defaultBuildingId == "<buildingId>"
+      And match response.preferences.temperatureUnit == "<temperatureUnit>"
+      And match response.preferences.subscriptions.dailySummaryByEmail == $emailSummary
+    Examples:
+      | identityId               | buildingId | temperatureUnit | dailySummaryByEmail |
+      | fbdeefae6bafc1a219988ed5 | LUS140664  | F               | false               |
+      | fbdeefae6bafc1a219988ed5 | LUK100002  | C               | true                |
+
+
+  @updateauthRoles_byidentityId
+  # Endpoint: UPDATE /identity/{identityId}/authRoles
+  # This endpoint is to update identity auth roles by identityId
+  Scenario: Update identity auth roles by identityId
+    Given headers {"Authorization": "", "x-id-token": ""}
+    Given url '/identity/{identityId}/authRoles' with path parameters {"identityId": "<identityId>"}
+    Given request ["<role>"]
+    When method put
+    Then status 200
+      And match response.id == "<identityId>"
+      And match response.authRoles[0] == "<role>"
+    Examples:
+      | identityId | role |
+      | fbdeefae6bafc1a219988ed5 | user |
+      | fbdeefae6bafc1a219988ed5 | admin |

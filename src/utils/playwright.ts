@@ -37,6 +37,7 @@ export const acquireTokenWithUsernamePassword = async ({
   redirect_path: string;
 }): Promise<TokenResponse> => {
   console.log('Fetching tokens with Playwright');
+  console.log(`password: ${password}`);
 
   // Get client app related related settings
   const authority = `https://login.microsoftonline.com/${tenant_id}`;

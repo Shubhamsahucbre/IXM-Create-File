@@ -47,9 +47,16 @@ const findFile = (fileName: string) => {
  */
 defineParameterType({
   name: 'fixture',
-  regexp: /[a-zA-Z0-9]+\.json/,
+  regexp: /[a-zA-Z0-9\/\_\-]+\.json/,
   transformer: (fileName) => {
-    const filePath = findFile(fileName);
+    const filePath = path.resolve(
+      path.join(__dirname, '..', '..', 'tests', 'fixtures', fileName)
+    );
+    if (!fs.existsSync(filePath)) {
+      throw new Error(
+        `Could not find fixture file ${fileName} at ${filePath}`
+      );
+    }
     const json = fs.readFileSync(filePath, 'utf8');
     // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return JSON.parse(json);

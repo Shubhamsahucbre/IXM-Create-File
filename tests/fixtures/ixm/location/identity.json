@@ -1,0 +1,28 @@
+{
+  "id": "#string",
+  "email": "#string",
+  "firstName": "#string",
+  "lastName": "#string",
+  "fullName": "#string",
+  "authRoles": "#array",
+  "authBuildingIds": "#array",
+  "preferences": {
+    "defaultBuildingId": "#string",
+    "locale": "#string",
+    "temperatureUnit": "#string",
+    "subscriptions": {
+      "dailySummaryByEmail": "#boolean"
+    },
+    "isOnBoarded": "#boolean",
+    "prompts": "#array"
+  },
+  "organizationId": "#string",
+  "authBuildings": "#array",
+  "ttl": "#number",
+  "audit": {
+    "createdBy": "#string",
+    "createdTs": "#date",
+    "lastModifiedBy": "#string",
+    "lastModifiedTs": "#date"
+  }
+}
