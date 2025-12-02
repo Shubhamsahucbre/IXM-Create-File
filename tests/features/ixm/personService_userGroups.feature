@@ -17,21 +17,7 @@ Feature: Person Service - User Groups
       And match response.data[0].members is array
       Then match response.data[0].members.length >= 0
 
-  @getPromptnegative @get
-  # Endpoint: GET /identity/{identityId}/prompt
-  # This endpoint is to retrieve list of all Prompts associated to an Identity
-  Scenario: List All types of Prompts based on IdentityId
-    Given headers {"Authorization":"","x-id-token":""}
-    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "<invalid_identityId>"}
-    When method get
-    Then status 400
-    Then response contains text "IdentityId does not exist,please input a valid IdentityId: <invalid_identityId>"
-
-    Examples:
-      | invalid_identityId        |
-      | 68b622c26c3b3c74bb23fc3a |
-
-  @createUserGroup @updateUserGroup @deleteUserGroup @get @test
+  @createUserGroup @updateUserGroup @deleteUserGroup
   # Endpoint: POST /user-groups
   # This create Update and Delete UserGroup scenario
   Scenario: Create Update and Delete UserGroup

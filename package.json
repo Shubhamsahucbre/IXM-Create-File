@@ -47,7 +47,8 @@
     "testIxm": "npx cucumber-js --profile ixm --exit --tags",
     "testDebugIxm": "cross-env DEBUG=true npx cucumber-js --profile ixm --exit --tags",
     "testCode": "npx cucumber-js --exit --profile selfTest",
-    "verify": "lint-staged && tsc --noEmit"
+    "verify": "lint-staged && tsc --noEmit",
+    "export-swagger": "node src/steps/convert_to_Excel.js"
   },
   "engines": {
     "node": ">=20"
