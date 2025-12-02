@@ -7,6 +7,28 @@ import path from 'node:path';
 import { lookup } from 'mime-types';
 
 /**
+ * Sanitizes a file name by removing path traversal sequences
+ * @param fileName The file name to sanitize
+ * @returns Sanitized file name without path traversal characters
+ */
+const sanitizeFileName = (fileName: string): string => {
+  // Remove any path separators and traversal sequences
+  return fileName.replace(/\.\./g, '').replace(/[/\\]/g, '');
+};
+
+/**
+ * Validates that a resolved path is within the allowed base directory
+ * @param resolvedPath The resolved absolute path to validate
+ * @param baseDir The base directory that paths must be within
+ * @returns True if path is safe, false otherwise
+ */
+const isPathSafe = (resolvedPath: string, baseDir: string): boolean => {
+  const normalizedPath = path.normalize(resolvedPath);
+  const normalizedBase = path.normalize(baseDir);
+  return normalizedPath.startsWith(normalizedBase);
+};
+
+/**
  * Recursively parses directory for files
  * @param dirName directory name where to recursively
  * @returns list of files in directory and sub-directories
@@ -29,17 +51,30 @@ const getFileList = (dirName: string) => {
 };
 
 const findFile = (fileName: string) => {
-  const filePath = path.resolve(
+  // Sanitize the file name to prevent path traversal
+  const sanitizedFileName = sanitizeFileName(fileName);
+
+  const baseDir = path.resolve(
     path.join(__dirname, '..', '..', 'tests', 'fixtures'),
   );
-  const files = getFileList(filePath);
-  const file = files.find((f) => f[1] === fileName);
+  const files = getFileList(baseDir);
+  const file = files.find((f) => f[1] === sanitizedFileName);
   if (!file) {
     throw new Error(
-      `Could not find file/fixture ${fileName} under folder /tests/fixtures`,
+      `Could not find file/fixture ${sanitizedFileName} under folder /tests/fixtures`,
     );
   }
-  return path.join(...file);
+
+  const resolvedPath = path.join(...file);
+
+  // Validate that the resolved path is within the fixtures directory
+  if (!isPathSafe(resolvedPath, baseDir)) {
+    throw new Error(
+      `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
+    );
+  }
+
+  return resolvedPath;
 };
 
 /**
@@ -49,12 +84,25 @@ defineParameterType({
   name: 'fixture',
   regexp: /[a-zA-Z0-9\/\_\-]+\.json/,
   transformer: (fileName) => {
-    const filePath = path.resolve(
-      path.join(__dirname, '..', '..', 'tests', 'fixtures', fileName)
+    // Sanitize the file name to prevent path traversal
+    const sanitizedFileName = sanitizeFileName(fileName);
+
+    const baseDir = path.resolve(
+      path.join(__dirname, '..', '..', 'tests', 'fixtures'),
     );
+
+    const filePath = path.resolve(path.join(baseDir, sanitizedFileName));
+
+    // Validate that the resolved path is within the fixtures directory
+    if (!isPathSafe(filePath, baseDir)) {
+      throw new Error(
+        `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
+      );
+    }
+
     if (!fs.existsSync(filePath)) {
       throw new Error(
-        `Could not find fixture file ${fileName} at ${filePath}`
+        `Could not find fixture file ${sanitizedFileName} at ${filePath}`,
       );
     }
     const json = fs.readFileSync(filePath, 'utf8');
