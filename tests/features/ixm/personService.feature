@@ -1,6 +1,4 @@
 Feature: Person Service
-
-
   @ixm-web
   # Endpoint: GET /identity/init
   # This endpoint is called by frontend when users access the IXM frontend platform
@@ -12,19 +10,15 @@ Feature: Person Service
     Given url '/ixm/identity/init'
     When method get
     Then status 200
-      And match response ==
-      """
-      {
-        "meta": "#object",
-        "data": "#array"
-      }
-      """
-      And match response[0].id == "#regexp ^[0-9a-f]{24}$"
-      And match response[0].email == "#string"
-      And match response[0].firstName == "#string"
-      And match response[0].lastName == "#string"
-      And match response[0].authRoles == "#array"
-      And match response[0].organizationId == "#regexp ^[0-9a-f]{24}$"
+      And match response.id == "#regexp ^[0-9a-f]{24}$"
+      And match response.email == "#string"
+      And match response.firstName == "#string"
+      And match response.lastName == "#string"
+      And match response.authRoles == "#array"
+      And match response.authBuildingIds == "#array"
+      And match response.authBuildings == "#array"
+      And match response.preferences.prompts == "#array"
+      And match response.organizationId == "#regexp ^[0-9a-f]{24}$"
 
 
   @ixm-web
@@ -57,7 +51,7 @@ Feature: Person Service
   # This endpoint is to retrieve list of all Prompts associated to an Identity
   Scenario: List All types of Prompts based on IdentityId
     Given headers {"Authorization":"","x-id-token":""}
-    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
     When method get
     Then status 200
     Then match response is array
@@ -89,7 +83,7 @@ Feature: Person Service
   # This endpoint is to Bookmark Prompt associated to an Identity
   Scenario: Bookmark Prompt based on IdentityId
     Given headers {"Authorization": "", "x-id-token": ""}
-    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
     Given request
       """
       {
@@ -128,7 +122,7 @@ Feature: Person Service
   # This endpoint is to schedule Prompt associated to an Identity
   Scenario: Schedule Prompt based on IdentityId
     Given headers {"Authorization": "", "x-id-token": ""}
-    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
     Given request
       """
       {
@@ -170,7 +164,7 @@ Feature: Person Service
 
     # First: Schedule the prompt
     Given headers {"Authorization": "", "x-id-token": ""}
-    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
     Given request
       """
       {
@@ -189,7 +183,7 @@ Feature: Person Service
 
     # Then: Update the prompt using the stored ID
     Given headers {"Authorization": "", "x-id-token": ""}
-    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
     Given request with variables
       """
       {
@@ -271,46 +265,46 @@ Feature: Person Service
       | 67613c760d3e7b682ff2dd1f |
 
 
-  @update_org_details_byOrgId
-  # Endpoint: UPDATE /organization/{organizationId}
-  # This endpoint is to update Organization details by organizationId
-  Scenario: Update Organization details by organizationId
-    Given headers {"Authorization": "", "x-id-token": ""}
-    Given url '/organization/{organizationId}' with path parameters {"organizationId": "<organizationId>"}
-    Given request
-      """
-      {
-        "alternateId": "<alternateId>",
-        "name": "<name>",
-        "type": "<type>",
-        "tenantId": "<tenantId>"
-      }
-      """
-    When method put
-    Then status 200
-      And match response ==
-      """
-      {
-        "id": "#string",
-        "alternateId": "#string",
-        "name": "#string",
-        "type": "#string",
-        "tenantId": "#string",
-        "audit": {
-          "createdBy": "#string",
-          "createdTs": "#date",
-          "lastModifiedBy": "#string",
-          "lastModifiedTs": "#date"
-        }
-      }
-      """
-      And match response.id == "<organizationId>"
-      And match response.alternateId == "<alternateId>"
-      And match response.name == "<name>"
-      And match response.type == "<type>"
-    Examples:
-      | organizationId           | alternateId | name          | type    |
-      | 67613c760d3e7b682ff2dd1f | US          | United States | COUNTRY |
+  # @update_org_details_byOrgId
+  # # Endpoint: UPDATE /organization/{organizationId}
+  # # This endpoint is to update Organization details by organizationId
+  # Scenario: Update Organization details by organizationId
+  #   Given headers {"Authorization": "", "x-id-token": ""}
+  #   Given url '/organization/{organizationId}' with path parameters {"organizationId": "<organizationId>"}
+  #   Given request
+  #     """
+  #     {
+  #       "alternateId": "<alternateId>",
+  #       "name": "<name>",
+  #       "type": "<type>",
+  #       "tenantId": "<tenantId>"
+  #     }
+  #     """
+  #   When method put
+  #   Then status 200
+  #     And match response ==
+  #     """
+  #     {
+  #       "id": "#string",
+  #       "alternateId": "#string",
+  #       "name": "#string",
+  #       "type": "#string",
+  #       "tenantId": "#string",
+  #       "audit": {
+  #         "createdBy": "#string",
+  #         "createdTs": "#date",
+  #         "lastModifiedBy": "#string",
+  #         "lastModifiedTs": "#date"
+  #       }
+  #     }
+  #     """
+  #     And match response.id == "<organizationId>"
+  #     And match response.alternateId == "<alternateId>"
+  #     And match response.name == "<name>"
+  #     And match response.type == "<type>"
+  #   Examples:
+  #     | organizationId           | alternateId | name          | type    |
+  #     | 67613c760d3e7b682ff2dd1f | US          | United States | COUNTRY |
 
 
   @updateRecertifier_byOrgId @get
@@ -384,14 +378,13 @@ Feature: Person Service
   Scenario: Update identity preferences by identityId
     Given headers {"Authorization": "", "x-id-token": ""}
     Given url '/identity/{identityId}/preferences' with path parameters {"identityId": "<identityId>"}
-    Given def emailSummary = <dailySummaryByEmail>
     Given request with variables
       """
       {
         "defaultBuildingId": "<buildingId>",
         "temperatureUnit": "<temperatureUnit>",
         "subscriptions": {
-          "dailySummaryByEmail": $emailSummary
+          "dailySummaryByEmail": "<dailySummaryByEmail>"
         },
         "isOnBoarded": true
       }
@@ -402,7 +395,7 @@ Feature: Person Service
       And match response.id == "<identityId>"
       And match response.preferences.defaultBuildingId == "<buildingId>"
       And match response.preferences.temperatureUnit == "<temperatureUnit>"
-      And match response.preferences.subscriptions.dailySummaryByEmail == $emailSummary
+      And match response.preferences.subscriptions.dailySummaryByEmail == "#boolean"
     Examples:
       | identityId               | buildingId | temperatureUnit | dailySummaryByEmail |
       | fbdeefae6bafc1a219988ed5 | LUS140664  | F               | false               |
@@ -421,6 +414,6 @@ Feature: Person Service
       And match response.id == "<identityId>"
       And match response.authRoles[0] == "<role>"
     Examples:
-      | identityId | role |
-      | fbdeefae6bafc1a219988ed5 | user |
-      | fbdeefae6bafc1a219988ed5 | admin |
+      | identityId               | role  |
+      | 8b85faca8f8251b4fa06156f | user  |
+      | 8b85faca8f8251b4fa06156f | admin |

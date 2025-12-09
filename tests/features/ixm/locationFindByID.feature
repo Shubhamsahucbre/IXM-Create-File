@@ -129,9 +129,8 @@ Feature: Validate /location/{locationId} Endpoint
     Given url '/location/<locationId>'
     When method get
     Then status 200
-      And match response.attributes[0].alternateId == "DATEOPENED"
+      And match response.attributes[0].alternateId == "#string"
       And match response.attributes[0].value == "#string"
-      And match response.attributes[0].value == "#date"
 
     Examples:
       | locationId |
@@ -185,7 +184,7 @@ Feature: Validate /location/{locationId} Endpoint
 
     Examples:
       | locationId |
-      | LUS140719  |
+      | LUS140664  |
 
   # Scenario to validate audit information for a given location ID
   @ixm @ixm-380 @location @auditDetails

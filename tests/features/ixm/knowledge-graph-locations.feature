@@ -10,10 +10,10 @@ Feature: Validate GET /knowledge-graph/locations/{buildingId}/daily-summary API
       And match response.date == "#string"
     Then response contains text "Weather Forecast"
     Then response contains text "Activities"
-    Then response contains text "Activities"
-    Then response contains text "Catering Orders"
-    Then response contains text "Visitor"
-    Then response contains text "Event"
+    Then response contains text "Reservations"
+    Then response contains text "Catering"
+    Then response contains text "Visitors"
+    Then response contains text "Events"
     Examples:
       | buildingId | date       |
       | LUS140664  | 2025-11-18 |

@@ -7,13 +7,22 @@ import path from 'node:path';
 import { lookup } from 'mime-types';
 
 /**
- * Sanitizes a file name by removing path traversal sequences
- * @param fileName The file name to sanitize
- * @returns Sanitized file name without path traversal characters
+ * Sanitizes a file path by removing path traversal sequences and preventing absolute paths
+ * @param fileName The file path to sanitize
+ * @returns Sanitized file path without path traversal characters
  */
 const sanitizeFileName = (fileName: string): string => {
-  // Remove any path separators and traversal sequences
-  return fileName.replace(/\.\./g, '').replace(/[/\\]/g, '');
+  // Remove path traversal sequences (..)
+  let sanitized = fileName.replace(/\.\./g, '');
+
+  // Prevent absolute paths (starting with / or C:\ etc)
+  sanitized = sanitized.replace(/^[a-zA-Z]:[/\\]/, '');
+  sanitized = sanitized.replace(/^[/\\]/, '');
+
+  // Normalize path separators to forward slashes
+  sanitized = sanitized.replace(/\\/g, '/');
+
+  return sanitized;
 };
 
 /**
@@ -57,20 +66,21 @@ const findFile = (fileName: string) => {
   const baseDir = path.resolve(
     path.join(__dirname, '..', '..', 'tests', 'fixtures'),
   );
-  const files = getFileList(baseDir);
-  const file = files.find((f) => f[1] === sanitizedFileName);
-  if (!file) {
-    throw new Error(
-      `Could not find file/fixture ${sanitizedFileName} under folder /tests/fixtures`,
-    );
-  }
 
-  const resolvedPath = path.join(...file);
+  // Build the full file path
+  const resolvedPath = path.resolve(path.join(baseDir, sanitizedFileName));
 
   // Validate that the resolved path is within the fixtures directory
   if (!isPathSafe(resolvedPath, baseDir)) {
     throw new Error(
       `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
+    );
+  }
+
+  // Check if file exists
+  if (!fs.existsSync(resolvedPath)) {
+    throw new Error(
+      `Could not find file/fixture ${sanitizedFileName} under folder /tests/fixtures`,
     );
   }
 

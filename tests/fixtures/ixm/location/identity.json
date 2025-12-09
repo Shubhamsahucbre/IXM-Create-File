@@ -8,7 +8,6 @@
   "authBuildingIds": "#array",
   "preferences": {
     "defaultBuildingId": "#string",
-    "locale": "#string",
     "temperatureUnit": "#string",
     "subscriptions": {
       "dailySummaryByEmail": "#boolean"
@@ -18,6 +17,7 @@
   },
   "organizationId": "#string",
   "authBuildings": "#array",
+  "isAccountUser": "#boolean",
   "ttl": "#number",
   "audit": {
     "createdBy": "#string",

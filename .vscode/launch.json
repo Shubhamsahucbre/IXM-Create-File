@@ -20,9 +20,12 @@
       "cwd": "${workspaceFolder}",
       "args": [
         "tests/features/ixm/personService.feature",
-        "--tags", "@toDebug",
-        "--require-module", "ts-node/register",
-        "--require", "src/**/*.ts"
+        "--tags",
+        "@toDebug",
+        "--require-module",
+        "ts-node/register",
+        "--require",
+        "src/**/*.ts"
       ],
       "env": {
         "DEBUG": "true"
@@ -36,10 +39,30 @@
       "console": "integratedTerminal",
       "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
       "runtimeExecutable": "node",
-      "args": [
-        "tests/features/ixm/*.feature",
-        "--tags", "@toDebug"
-      ],
+      "args": ["tests/features/ixm/*.feature", "--tags", "@toDebug"],
+      "env": {
+        "DEBUG": "true"
+      },
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Run All IXM Features",
+      "type": "node",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
+      "runtimeExecutable": "node",
+      "args": ["--profile", "ixm", "--exit"],
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Debug All IXM Features",
+      "type": "node",
+      "request": "launch",
+      "console": "integratedTerminal",
+      "program": "${workspaceFolder}/node_modules/.bin/cucumber-js",
+      "runtimeExecutable": "node",
+      "args": ["--profile", "ixm", "--exit"],
       "env": {
         "DEBUG": "true"
       },

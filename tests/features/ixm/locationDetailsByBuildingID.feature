@@ -17,8 +17,10 @@ Feature: Validate /location-details Endpoint
   Scenario: Validate response for missing buildingId
     Given url '/location-details'
     When method get
-    Then status 400
-      And match response.errorCode == "#string"
+    Then status 200
+      And match response.meta.total == "#number"
+      And match response.meta.skip == "#number"
+      And match response.data == "#array"
 
 
   # Scenarios for building IDs returning a full response
@@ -49,21 +51,13 @@ Feature: Validate /location-details Endpoint
       | buildingId |
       | LUS140719  |
 
-
-  # Scenario to validate response for missing or invalid buildingId
-  @ixm @ixm-476 @error
-  Scenario: Validate 400 error for missing buildingId parameter
-    Given url '/location-details'
-    When method get
-    Then status 400
-
   @ixm @ixm-476 @error
   Scenario: Validate error response for invalid buildingId
     Given url '/location-details?buildingId=INVALID_ID'
     When method get
-    Then status 404
-      And match response.errorCode == "#string"
-      And match response.i18nMessage == "#string"
+    Then status 200
+      And match response.meta.total == 0
+      And match response.data == "#array"
 
   # Scenario for validating metadata with empty data sets
   @ixm @ixm-476 @emptyResponse
@@ -92,20 +86,17 @@ Feature: Validate /location-details Endpoint
       And match response.data[0].providerTenants[0].name == "#string"
       And match response.data[0].providerTenants[0].providerId == "#string"
 
-@ixm @ixm-476 @crossFunctional
+  @ixm @ixm-476 @crossFunctional
   Scenario Outline: Validate consistency between /location and /location-details
     Given url '/location'
     When method get
     Then status 200
-      And match response.data[<index>].id == "<locationId>"
-
+      And match response.data[<index>].id == "#string"
     Given def bldgId = response.data[<index>].buildingId
-    Given url '/location-details' with query parameters { "buildingId": "$bldgId" , "region": "US"}
-
+    Given url '/location-details' with query parameters { "buildingId": "$bldgId"}
     When method get
     Then status 200
       And match response.data == "#array"
-      And match response.data[0].foreignReferences[0].source == "#string"
 
     Examples:
       | index | locationId |

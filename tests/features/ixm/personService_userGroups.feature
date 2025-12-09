@@ -9,13 +9,13 @@ Feature: Person Service - User Groups
     When method get
     Then status 200
     Then match response.data is array
-      Then match response.data.length >= 1
+    Then match response.data.length >= 1
       And match response.data[0].id == "#string"
       And match response.data[0].buildingId == "#string"
       And match response.data[0].name == "#string"
       And match response.data[0].description == "#string"
       And match response.data[0].members is array
-      Then match response.data[0].members.length >= 0
+    Then match response.data[0].members.length >= 0
 
   @createUserGroup @updateUserGroup @deleteUserGroup
   # Endpoint: POST /user-groups
@@ -28,11 +28,14 @@ Feature: Person Service - User Groups
     Given request with variables
       """
       {
-    "buildingId": "<buildingId>",
-    "name": "<name>",
-    "description": "<description>",
-    "memberIds": ["<memberId1>","<memberId2>"]
-    }
+        "buildingId": "<buildingId>",
+        "name": "<name>",
+        "description": "<description>",
+        "memberIds": [
+          "<memberId1>",
+          "<memberId2>"
+        ]
+      }
       """
     When method post
     Then status 201
@@ -49,14 +52,14 @@ Feature: Person Service - User Groups
     Given request with variables
       """
       {
-    "buildingId": "<buildingId>",
-    "name": "<updatedName>",
-    "description": "<description>",
-    "memberIds": [
-        "<memberId1>",
-        "<memberId2>"
-    ]
-}
+        "buildingId": "<buildingId>",
+        "name": "<updatedName>",
+        "description": "<description>",
+        "memberIds": [
+          "<memberId1>",
+          "<memberId2>"
+        ]
+      }
       """
     When method put
     Then status 200
@@ -65,16 +68,16 @@ Feature: Person Service - User Groups
       {
         "id": "#string",
         "buildingId": "<buildingId>",
-    "name": "<updatedName>",
-    "description": "<description>",
-    "memberIds": "#array"
+        "name": "<updatedName>",
+        "description": "<description>",
+        "memberIds": "#array"
       }
       """
       And match response.id == "$userGroupId"
       And match response.buildingId == "<buildingId>"
       And match response.name == "<updatedName>"
       And match response.description == "<description>"
-      #And match response.memberIds == ["<memberId1>", "<memberId2>"]
+    #And match response.memberIds == ["<memberId1>", "<memberId2>"]
 
     # Then: Delete the prompt using the stored ID
     Given headers {"Authorization": "", "x-id-token": ""}
@@ -82,5 +85,5 @@ Feature: Person Service - User Groups
     When method delete
     Then status 204
     Examples:
-      | buildingId | name        | description                           | memberId1    | memberId2                   | updatedName |
-      | LUK100002  | QA Group | Creating this group for testing CURD operations | a07c329069451b0c15966fdb | 8b85faca8f8251b4fa06156f | QA Group_updated |
+      | buildingId | name             | description                                     | memberId1                | memberId2                | updatedName      |
+      | LUK100002  | Fire safety Team | Creating this group for testing CURD operations | a07c329069451b0c15966fdb | 8b85faca8f8251b4fa06156f | QA Group_updated |
