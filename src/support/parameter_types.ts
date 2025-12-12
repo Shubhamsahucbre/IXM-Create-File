@@ -104,8 +104,9 @@ const findFile = (fileName: string) => {
   // Use path.join to securely combine base directory with sanitized input
   const resolvedPath = path.join(baseDir, sanitizedFileName);
 
-  // Validate that the resolved path starts within the intended base directory
-  if (resolvedPath.indexOf(baseDir) !== 0) {
+  // Validate using path.relative to prevent path traversal
+  const relativePath = path.relative(baseDir, resolvedPath);
+  if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
     throw new Error(
       `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
     );
@@ -145,8 +146,9 @@ defineParameterType({
     // Use path.join to securely combine base directory with sanitized input
     const filePath = path.join(baseDir, sanitizedFileName);
 
-    // Validate that the resolved path starts within the intended base directory
-    if (filePath.indexOf(baseDir) !== 0) {
+    // Validate using path.relative to prevent path traversal
+    const relativePath = path.relative(baseDir, filePath);
+    if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
       throw new Error(
         `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
       );
