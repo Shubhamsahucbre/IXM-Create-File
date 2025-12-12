@@ -12,8 +12,14 @@ import { lookup } from 'mime-types';
  * @returns Sanitized file path without path traversal characters
  */
 const sanitizeFileName = (fileName: string): string => {
-  // Remove path traversal sequences (..)
-  let sanitized = fileName.replace(/\.\./g, '');
+  // Check for and reject NULL byte (poison NULL byte attack)
+  if (fileName.indexOf('\0') !== -1) {
+    throw new Error('Security: NULL byte detected in file path');
+  }
+
+  // Remove path traversal sequences (..\.. or ../../)
+  let sanitized = fileName.replace(/^(\.\.(\/|\\|$))+/, '');
+  sanitized = sanitized.replace(/\.\./g, '');
 
   // Prevent absolute paths (starting with / or C:\ etc)
   sanitized = sanitized.replace(/^[a-zA-Z]:[/\\]/, '');
@@ -32,8 +38,15 @@ const sanitizeFileName = (fileName: string): string => {
  * @returns True if path is safe, false otherwise
  */
 const isPathSafe = (resolvedPath: string, baseDir: string): boolean => {
+  // Check for NULL bytes in paths
+  if (resolvedPath.indexOf('\0') !== -1 || baseDir.indexOf('\0') !== -1) {
+    return false;
+  }
+
   const normalizedPath = path.normalize(resolvedPath);
   const normalizedBase = path.normalize(baseDir);
+
+  // Ensure the normalized path starts with the base directory
   return normalizedPath.startsWith(normalizedBase);
 };
 
@@ -88,10 +101,17 @@ const findFile = (fileName: string) => {
     path.join(__dirname, '..', '..', 'tests', 'fixtures'),
   );
 
-  // Build the full file path
-  const resolvedPath = path.resolve(path.join(baseDir, sanitizedFileName));
+  // Use path.join to securely combine base directory with sanitized input
+  const resolvedPath = path.join(baseDir, sanitizedFileName);
 
-  // Validate that the resolved path is within the fixtures directory
+  // Validate that the resolved path starts within the intended base directory
+  if (resolvedPath.indexOf(baseDir) !== 0) {
+    throw new Error(
+      `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
+    );
+  }
+
+  // Additional validation using isPathSafe
   if (!isPathSafe(resolvedPath, baseDir)) {
     throw new Error(
       `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
@@ -122,10 +142,17 @@ defineParameterType({
       path.join(__dirname, '..', '..', 'tests', 'fixtures'),
     );
 
-    // Use sanitized file name to build path
-    const filePath = path.resolve(path.join(baseDir, sanitizedFileName));
+    // Use path.join to securely combine base directory with sanitized input
+    const filePath = path.join(baseDir, sanitizedFileName);
 
-    // Validate that the resolved path is within the fixtures directory
+    // Validate that the resolved path starts within the intended base directory
+    if (filePath.indexOf(baseDir) !== 0) {
+      throw new Error(
+        `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
+      );
+    }
+
+    // Additional validation using isPathSafe
     if (!isPathSafe(filePath, baseDir)) {
       throw new Error(
         `Security: File path ${sanitizedFileName} attempts to access files outside fixtures directory`,
