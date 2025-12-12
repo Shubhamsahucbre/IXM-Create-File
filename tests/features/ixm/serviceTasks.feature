@@ -603,7 +603,7 @@ Feature: Validate IXM Service Tasks related APIs
 
     # Step 3: DELETE - Delete checklist items
     Given headers {"Authorization": "", "x-id-token": ""}
-    Given url '/task/checklist/template/{templateId}/deleteChecklistItem' with both path parameters and query parameters {"templateId": "$templateId"} {"checklistItemName": "<updatedItemName>"}
+    Given url '/task/checklist/template/{templateId}/deleteChecklistItem' with path parameters {"templateId": "$templateId"} and query parameters {"checklistItemName": "<updatedItemName>"}
     When method delete
     Then status 204
 

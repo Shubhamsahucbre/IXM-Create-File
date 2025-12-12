@@ -361,7 +361,7 @@ Feature: Location Service
       And match response.data[0].email == "#string"
       And match response.data[0].fullName == "#string"
       And match response.data[0].organizationId == "#string"
-      And match response.data[0].audit.createdBy == "string"
+      And match response.data[0].audit.createdBy == "#string"
       And match response.data[0].audit.createdTs == "#date"
 
   #1.2 Validate Response for Empty Payload

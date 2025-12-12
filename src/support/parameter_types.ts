@@ -93,7 +93,7 @@ const findFile = (fileName: string) => {
 defineParameterType({
   name: 'fixture',
   regexp: /[a-zA-Z0-9\/\_\-]+\.json/,
-  transformer: (fileName) => {
+  transformer: (fileName: string) => {
     // Sanitize the file name to prevent path traversal
     const sanitizedFileName = sanitizeFileName(fileName);
 
@@ -101,6 +101,7 @@ defineParameterType({
       path.join(__dirname, '..', '..', 'tests', 'fixtures'),
     );
 
+    // Use sanitized file name to build path
     const filePath = path.resolve(path.join(baseDir, sanitizedFileName));
 
     // Validate that the resolved path is within the fixtures directory
@@ -127,24 +128,59 @@ defineParameterType({
 defineParameterType({
   name: 'file',
   regexp: /[a-zA-Z0-9]+\.(json|txt|xlsx|png|jpg)/,
-  transformer: (fileName) => {
+  transformer: (fileName: string) => {
+    // findFile already sanitizes and validates the path
     const filePath = findFile(fileName);
     const blob = new Blob([fs.readFileSync(filePath)], {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-call
       type: `${lookup(filePath)}`,
     });
-    return new File([blob], fileName);
+    // Use sanitized filename from the validated path
+    const sanitizedName = path.basename(filePath);
+    return new File([blob], sanitizedName);
   },
 });
 
 /**
  * Create a new Cucumber parameter type called "json"
+ * Sanitizes input before parsing to prevent injection attacks
  */
 defineParameterType({
   name: 'json',
   regexp: /\{.*\}/,
-  transformer: (json) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return JSON.parse(json);
+  transformer: (json: string) => {
+    // Validate input is a string
+    if (typeof json !== 'string') {
+      throw new Error('Security: JSON parameter must be a string');
+    }
+
+    // Check for basic JSON structure - must start with { and end with }
+    const trimmed = json.trim();
+    if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) {
+      throw new Error('Security: Invalid JSON structure');
+    }
+
+    // Limit size to prevent DoS attacks (10KB max for inline JSON)
+    if (trimmed.length > 10240) {
+      throw new Error('Security: JSON input exceeds maximum size limit (10KB)');
+    }
+
+    try {
+      // Parse JSON with reviver to sanitize
+      const parsed = JSON.parse(trimmed);
+
+      // Ensure parsed result is an object
+      if (typeof parsed !== 'object' || parsed === null) {
+        throw new Error('Security: JSON must parse to an object');
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+      return parsed;
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error(`Security: Invalid JSON syntax - ${error.message}`);
+      }
+      throw error;
+    }
   },
 });

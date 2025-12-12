@@ -393,7 +393,11 @@ Given(
         if (value === undefined) {
           throw new Error(`Variable "${variableName}" not found in context`);
         }
-        return JSON.stringify(value).replace(/^"(.*)"$/, '$1'); // Remove quotes if it's a string
+        // Only remove quotes for string values, preserve JSON for objects/arrays
+        if (typeof value === 'string') {
+          return value;
+        }
+        return JSON.stringify(value);
       },
     );
 
@@ -1207,9 +1211,9 @@ Given(
   },
 );
 
-//Step def to handle URL with both path parameters and query parameters (alternative syntax)
+//Step def to handle URL with path parameters and query parameters (alternative syntax)
 Given(
-  'url {string} with both path parameters and query parameters {json} {json}',
+  'url {string} with path parameters {json} and query parameters {json}',
   function (
     this: TestDataMemory,
     baseUrl: string,
@@ -1313,7 +1317,7 @@ Given(
     this.url = processedUrl;
 
     // Debug the final URL
-    console.log(`Final URL with both path and query parameters: ${this.url}`);
+    console.log(`Final URL with path and query parameters: ${this.url}`);
   },
 );
 
