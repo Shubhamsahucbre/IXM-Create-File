@@ -136,7 +136,6 @@ Feature: Validate GET /knowledge-graph/locations/{buildingId}/daily-summary API
     When method GET
     Then status 200
       And match response.forecasts.length == 6
-
     Examples:
       | locationId |
       | LUK100002  |
@@ -144,14 +143,11 @@ Feature: Validate GET /knowledge-graph/locations/{buildingId}/daily-summary API
 
   @occupancyForecast @invalidStartDate
   Scenario: Search a location with different query parameters
-    Given url '/knowledge-graph/locations/{locationId}/occupancy-forecast' with path parameters { "locationId": "<locationId>" }
+    Given endpoint '/knowledge-graph/locations/{locationId}/occupancy-forecast' with path parameters { "locationId": "<locationId>" } and query parameters { "startDate": "<startDate>" }
     When method GET
-    Then status 200
-      And match response.forecasts.length == 6
-
+    Then status 400
+      And response contains text "Invalid date format"
     Examples:
       | locationId | startDate  |
-      | LUK100002  | 2025-02-22 |
-      | LUS140664  | 2025-02-22 |
-
-
+      | LUK100002  | 22-02-2025 |
+      | LUS140664  | 22-02-2025 |

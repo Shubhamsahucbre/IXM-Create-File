@@ -1213,7 +1213,7 @@ Given(
 
 //Step def to handle URL with path parameters and query parameters (alternative syntax)
 Given(
-  'url {string} with path parameters {json} and query parameters {json}',
+  'endpoint {string} with path parameters {json} and query parameters {json}',
   function (
     this: TestDataMemory,
     baseUrl: string,
