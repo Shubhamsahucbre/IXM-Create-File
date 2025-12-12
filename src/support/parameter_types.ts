@@ -40,17 +40,38 @@ const isPathSafe = (resolvedPath: string, baseDir: string): boolean => {
 /**
  * Recursively parses directory for files
  * @param dirName directory name where to recursively
+ * @param baseDir base directory to validate paths against (for security)
  * @returns list of files in directory and sub-directories
  */
-const getFileList = (dirName: string) => {
+const getFileList = (dirName: string, baseDir: string) => {
   let files: [folder: string, file: string][] = [];
+
+  // Validate that dirName is within baseDir to prevent path traversal
+  const normalizedDir = path.normalize(dirName);
+  const normalizedBase = path.normalize(baseDir);
+  if (!normalizedDir.startsWith(normalizedBase)) {
+    throw new Error(
+      'Security: Directory path attempts to access files outside allowed directory',
+    );
+  }
+
   const items = fs.readdirSync(dirName, {
     withFileTypes: true,
   });
 
   for (const item of items) {
     if (item.isDirectory()) {
-      files = [...files, ...getFileList(path.join(dirName, item.name))];
+      // Sanitize item name to prevent path traversal
+      const sanitizedItemName = item.name
+        .replace(/\.\./g, '')
+        .replace(/^[/\\]/, '');
+      const subDir = path.join(dirName, sanitizedItemName);
+
+      // Validate subdirectory path is still within base directory
+      const normalizedSubDir = path.normalize(subDir);
+      if (normalizedSubDir.startsWith(normalizedBase)) {
+        files = [...files, ...getFileList(subDir, baseDir)];
+      }
     } else {
       files.push([dirName, item.name]);
     }
