@@ -49,6 +49,8 @@ const extractFromRequest = <T>(requestBody: unknown, xpath: string) => {
 };
 
 Given('url {string}', function (this: TestDataMemory, url: string) {
+  // Handles dynamic substitution with #(expression)# syntax
+  // Example: Given url '/user/#(userId)#'
   const substitutionExpressions = url.match(/#\([^#]+\)#/gm);
   let newUrl = url;
   substitutionExpressions?.forEach((subs) => {
@@ -59,13 +61,15 @@ Given('url {string}', function (this: TestDataMemory, url: string) {
     );
   });
   debug(this, `url: ${newUrl}`);
-  this.url = newUrl;
+  this.url = newUrl; // Stores URL in test context
   console.log(`Set URL to: ${this.url}`);
 });
 
 //Step def to handle URL with path parameters
 Given(
   'url {string} with path parameters {json}',
+  // Handles parameterized URLs
+  // Example: Given url '/user/:id/posts' with path parameters {"id": "123"}
   function (
     this: TestDataMemory,
     baseUrl: string,
@@ -109,20 +113,19 @@ Given(
       // Support both :paramName and {paramName} formats
       const colonPlaceholder = `:${key}`;
       const bracesPlaceholder = `{${key}}`;
-      
       if (processedUrl.includes(colonPlaceholder)) {
         processedUrl = processedUrl.replace(
           colonPlaceholder,
-          encodeURIComponent(String(resolvedValue))
+          encodeURIComponent(String(resolvedValue)),
         );
       } else if (processedUrl.includes(bracesPlaceholder)) {
         processedUrl = processedUrl.replace(
           bracesPlaceholder,
-          encodeURIComponent(String(resolvedValue))
+          encodeURIComponent(String(resolvedValue)),
         );
       } else {
         throw new Error(
-          `Path parameter '${key}' placeholder not found in URL. Expected ':${key}' or '{${key}}' in the URL.`
+          `Path parameter '${key}' placeholder not found in URL. Expected ':${key}' or '{${key}}' in the URL.`,
         );
       }
     });
@@ -134,7 +137,6 @@ Given(
     console.log(`Final URL with path parameters: ${this.url}`);
   },
 );
-
 
 Given(
   'request {json}',
@@ -173,7 +175,26 @@ Given('request', function (this: TestDataMemory, payload: unknown) {
 });
 
 Given(
-  'request.{word} = {word}',
+  'request.{word} = random\\({string})',
+  function (this: TestDataMemory, propertyName: string, prefix: string) {
+    const randomValue = `${prefix}${Math.floor(Math.random() * 10 ** 9)}`;
+    debug(
+      this,
+      `Updating request.${propertyName} to random value: ${randomValue}`,
+    );
+    if (!this.request) {
+      this.request = {};
+    }
+    if (this.request instanceof FormData) {
+      this.request.set(propertyName, randomValue);
+    } else {
+      set(this.request, propertyName, randomValue);
+    }
+  },
+);
+
+Given(
+  /^request\.(\w+) = (?!random\()(\w+)$/,
   function (
     this: TestDataMemory,
     propertyName: string,
@@ -311,54 +332,70 @@ Given(
 );
 
 // Step definition to define variables from response
-Then('capture def {word} = response.{word}', function (this: TestDataMemory, variableName: string, fieldPath: string) {
-  if (!this.response) {
-    throw new Error('Missing response: you should call "When method ..." first');
-  }
+Then(
+  'capture def {word} = response.{word}',
+  function (this: TestDataMemory, variableName: string, fieldPath: string) {
+    if (!this.response) {
+      throw new Error(
+        'Missing response: you should call "When method ..." first',
+      );
+    }
 
-  const fieldValue = get(this.response?.data || this.response, fieldPath);
+    const fieldValue = get(this.response?.data || this.response, fieldPath);
 
-  if (fieldValue === undefined) {
-    throw new Error(`Field "${fieldPath}" not found in the response.`);
-  }
+    if (fieldValue === undefined) {
+      throw new Error(`Field "${fieldPath}" not found in the response.`);
+    }
 
-  this.save(variableName, fieldValue);
-  console.log(`Stored ${variableName} = ${fieldValue}`);
+    this.save(variableName, fieldValue);
+    console.log(`Stored ${variableName} = ${fieldValue}`);
 
-  if (this.attach) {
-    this.attach(`Stored variable: ${variableName} = ${fieldValue}`, 'text/plain');
-  }
-});
+    if (this.attach) {
+      this.attach(
+        `Stored variable: ${variableName} = ${fieldValue}`,
+        'text/plain',
+      );
+    }
+  },
+);
 
 // Step definition to handle request with variable substitution
-Given('request with variables', function (this: TestDataMemory, docString: string) {
-  if (!docString) {
-    throw new Error('Request body is required');
-  }
-
-  let processedRequest = docString;
-  
-  // Replace all variables in the format $variableName
-  processedRequest = processedRequest.replace(/\$(\w+)/g, (_, variableName) => {
-    const value = this.load(variableName);
-    if (value === undefined) {
-      throw new Error(`Variable "${variableName}" not found in context`);
+Given(
+  'request with variables',
+  function (this: TestDataMemory, docString: string) {
+    if (!docString) {
+      throw new Error('Request body is required');
     }
-    return JSON.stringify(value).replace(/^"(.*)"$/, '$1'); // Remove quotes if it's a string
-  });
 
-  try {
-    this.request = JSON.parse(processedRequest);
-  } catch (error) {
-    if (error instanceof Error) {
-      throw new Error(`Invalid JSON in request body: ${error.message}`);
-    } else {
+    let processedRequest = docString;
+
+    // Replace all variables in the format $variableName
+    processedRequest = processedRequest.replace(
+      /\$(\w+)/g,
+      (_, variableName) => {
+        const value = this.load(variableName);
+        if (value === undefined) {
+          throw new Error(`Variable "${variableName}" not found in context`);
+        }
+        return JSON.stringify(value).replace(/^"(.*)"$/, '$1'); // Remove quotes if it's a string
+      },
+    );
+
+    try {
+      this.request = JSON.parse(processedRequest);
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Invalid JSON in request body: ${error.message}`);
+      }
       throw new Error('Invalid JSON in request body.');
     }
-  }
 
-  console.log('Processed request body:', JSON.stringify(this.request, null, 2));
-});
+    console.log(
+      'Processed request body:',
+      JSON.stringify(this.request, null, 2),
+    );
+  },
+);
 
 When(
   'wait for {int} seconds',
@@ -444,71 +481,88 @@ Then('status {int}', function (this: TestDataMemory, statusCode: number) {
       'Missing response: you should call "When method ..." first',
     );
   }
-  console.log("response is: " + JSON.stringify(this.response));
+  console.log(`response is: ${JSON.stringify(this.response)}`);
   assert.equal(this.response.status, statusCode);
 });
 
 // Compare values
-const compareValues = (source: any, target: any, dataMemory?: TestDataMemory) => {
+const compareValues = (
+  source: any,
+  target: any,
+  dataMemory?: TestDataMemory,
+) => {
   // Handle variable references with $ prefix
+  let resolvedSource = source;
   if (typeof source === 'string' && source.startsWith('$') && dataMemory) {
     const variableName = source.slice(1); // Remove '$' prefix
     const variableValue = dataMemory.load(variableName);
     if (variableValue !== undefined) {
-      source = variableValue;
+      resolvedSource = variableValue;
     }
   }
-  
-  if (source === '#notnull') {
+
+  if (resolvedSource === '#present') {
     assert.ok(target, `"${target}" is not defined or is null`);
-  } else if (source === '#null') {
+  } else if (resolvedSource === '#null') {
     assert.ok(target === null, `"${target}" is not null`);
-  } else if (source === '#date') {
+  } else if (resolvedSource === '#date') {
     assert.ok(
       (target as string).match(
         /(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))/,
       ),
       `"${target}" is not a date string`,
     );
-  } else if (typeof source === 'string' && source.startsWith('#regexp ')) {
-    const regexp = source.replace('#regexp ', '');
+  } else if (
+    typeof resolvedSource === 'string' &&
+    resolvedSource.startsWith('#regexp ')
+  ) {
+    const regexp = resolvedSource.replace('#regexp ', '');
     assert.ok(
       (target as string).match(regexp),
       `"${target}" is not match regexp ${regexp}`,
     );
-  } else if (source === '#ignore') {
+  } else if (resolvedSource === '#ignore') {
     // do nothing
-  } else if (source === '#array') {
+  } else if (resolvedSource === '#array') {
     assert.ok(Array.isArray(target), `"${target}" is not an array`);
-  } else if (source === '#object') {
+  } else if (resolvedSource === '#object') {
     assert.ok(
-      target && typeof target === 'object',
+      typeof target === 'object' && target !== null && !Array.isArray(target),
       `"${target}" is not an object`,
     );
-  } else if (source === '#boolean') {
-    assert.ok(
-      target === true || target === false,
-      `"${target}" is not a boolean`,
-    );
-  } else if (source === '#number') {
+  } else if (resolvedSource === '#boolean') {
+    assert.ok(typeof target === 'boolean', `"${target}" is not a boolean`);
+  } else if (resolvedSource === '#number') {
     assert.ok(typeof target === 'number', `"${target}" is not a number`);
-  } else if (source === '#string') {
+  } else if (resolvedSource === '#string') {
     assert.ok(typeof target === 'string', `"${target}" is not a string`);
-  } else if (source === '#uuid') {
+  } else if (resolvedSource === '#uuid') {
     assert.ok(
-      (target as string).match(/[a-z,0-9,-]{36,36}$/gm),
+      (target as string).match(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+      ),
       `"${target}" is not a uuid`,
     );
   } else {
-    assert.equal(source, target);
+    assert.equal(resolvedSource, target);
   }
 };
 
 // Compare objects, using properties in source only
-const compareObjects = (source: any, target: any, path = '', dataMemory?: TestDataMemory) => {
+const compareObjects = (
+  source: any,
+  target: any,
+  path = '',
+  dataMemory?: TestDataMemory,
+) => {
   if (Array.isArray(source)) {
     source.forEach((el, index) => {
-      compareObjects(el, (target as unknown[])[index], `${path}[${index}]`, dataMemory);
+      compareObjects(
+        el,
+        (target as unknown[])[index],
+        `${path}[${index}]`,
+        dataMemory,
+      );
     });
   } else {
     Object.keys(source as Record<string, unknown>).forEach((key) => {
@@ -683,33 +737,34 @@ Then('match {} ==', looseCompareResponse);
  * Step definition to validate that a response field is an array
  * Usage: Then match response is array
  */
-Then('match {} is array', function(this: TestDataMemory, matcher: string) {
+Then('match {} is array', function (this: TestDataMemory, matcher: string) {
   if (!this.response) {
     throw new Error(
       'Missing response: you should call "When method ..." first',
     );
   }
-  try{
+  try {
     const res = evalVariable(this, matcher);
-  
-  assert.ok(
-    Array.isArray(res),
-    `Expected ${matcher} to be an array, but got ${typeof res}: ${JSON.stringify(res)}`,
-  );
-  
-  // Log successful validation
-  if (process.env.DEBUG) {
-    console.log(`Successfully validated that ${matcher} is an array with ${res.length} elements`);
-  }
-  
-  if (this.attach) {
-    this.attach(
-      `Successfully validated that ${matcher} is an array with ${res.length} elements`,
-      'text/plain',
+
+    assert.ok(
+      Array.isArray(res),
+      `Expected ${matcher} to be an array, but got ${typeof res}: ${JSON.stringify(res)}`,
     );
-  }
-  }
-  catch (err) {
+
+    // Log successful validation
+    if (process.env.DEBUG) {
+      console.log(
+        `Successfully validated that ${matcher} is an array with ${res.length} elements`,
+      );
+    }
+
+    if (this.attach) {
+      this.attach(
+        `Successfully validated that ${matcher} is an array with ${res.length} elements`,
+        'text/plain',
+      );
+    }
+  } catch (err) {
     const errorMessage = `Validation failed for matcher "${matcher}": ${err instanceof Error ? err.message : err}`;
     if (this.attach) {
       this.attach(errorMessage, 'text/plain');
@@ -1213,9 +1268,7 @@ Then('response contains text {string}', async function (expectedText: string) {
     .replace(/\s+/g, ' ')
     .replace(/\b(from|to)\b/g, 'REPLACED')
     .toLowerCase();
-    console.log(
-      `Actual response text: "${responseText}"`,
-    );
+  console.log(`Actual response text: "${responseText}"`);
   const normalizedExpectedText = expectedText
     .replace(/\s+/g, ' ')
     .replace(/\b(from|to)\b/g, 'REPLACED')
@@ -1269,5 +1322,5 @@ function generateResponseTimeVisualization(
   if (world.attach) {
     const base64Data = dataUrl.replace(/^data:image\/png;base64,/, '');
     world.attach(Buffer.from(base64Data, 'base64'), 'image/png');
-  } 
+  }
 }

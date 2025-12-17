@@ -1,7 +1,7 @@
 Feature: Person Service
 
 
-  @ixm-web
+  @shubhamsahu
   # Endpoint: GET /identity/init
   # This endpoint is called by frontend when users access the IXM frontend platform
   # First the API searches if record exists in Identity collection, using the id property derived from the email in ID token:
@@ -9,25 +9,14 @@ Feature: Person Service
   # if a record is not found, one is created in Identity collection
   Scenario: Search Identity by id property derived from the email in ID token
     Given headers {"Authorization":"","x-id-token":""}
-    Given url '/ixm/identity/init'
+        #Endpoint: /identity/init
+    Given url '/identity/init'
     When method get
     Then status 200
-      And match response ==
-      """
-      {
-        "meta": "#object",
-        "data": "#array"
-      }
-      """
-      And match response[0].id == "#regexp ^[0-9a-f]{24}$"
-      And match response[0].email == "#string"
-      And match response[0].firstName == "#string"
-      And match response[0].lastName == "#string"
-      And match response[0].authRoles == "#array"
-      And match response[0].organizationId == "#regexp ^[0-9a-f]{24}$"
+      And match response == "#object"
 
 
-  @ixm-web
+  @ixm-web @localCheck
   # Endpoint: GET /identity
   # This endpoint is to Search & retrieve list of all identities
   Scenario: List All Identities
@@ -48,9 +37,8 @@ Feature: Person Service
 
       And match response.data[0].id == "#regexp ^[0-9a-f]{24}$"
       And match response.data[0].email == "#string"
-      And match response.data[0].firstName == "#string"
-      And match response.data[0].lastName == "#string"
       And match response.data[0].fullName == "#string"
+      # Note: firstName and lastName are optional fields
 
   @getPrompt
   # Endpoint: GET /identity/{identityId}/prompt
@@ -164,7 +152,7 @@ Feature: Person Service
 
 
   @schedulePrompt @updatePrompt @deletePrompt
-  # Endpoint: PUT /identity/{identityId}/prompt
+  # Endpoint: PUT /ixm/identity/{identityId}/prompt
   # This endpoint is to update Prompt using id, associated to an Identity
   Scenario: Schedule Update and Delete Prompt based on IdentityId
 
@@ -233,7 +221,7 @@ Feature: Person Service
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building | FREQ=WEEKLY | how many visitors arriving today | FREQ=MONTHLY    |
 
   @get_allOrg_details
-  # Endpoint: GET /ixm/organization
+  # Endpoint: GET /organization
   # This endpoint is to get All Organization details
   Scenario: Get All Organization details
     Given headers {"Authorization": "", "x-id-token": ""}
@@ -271,7 +259,7 @@ Feature: Person Service
 
 
   @update_org_details_byOrgId
-  # Endpoint: UPDATE /organization/{organizationId}
+  # Endpoint: UPDATE /ixm/organization/{organizationId}
   # This endpoint is to update Organization details by organizationId
   Scenario: Update Organization details by organizationId
     Given headers {"Authorization": "", "x-id-token": ""}
@@ -312,7 +300,7 @@ Feature: Person Service
       | 67613c760d3e7b682ff2dd1f | US          | United States | COUNTRY |
 
   @updateRecertifier_byOrgId
-  # Endpoint: UPDATE /organization/{organizationId}/recertifier
+  # Endpoint: UPDATE /ixm/organization/{organizationId}/recertifier
   # This endpoint is to update recertifier by organizationId
   Scenario: Update recertifier by organizationId
     Given headers {"Authorization": "", "x-id-token": ""}

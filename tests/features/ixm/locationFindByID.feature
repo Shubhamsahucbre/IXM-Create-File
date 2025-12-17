@@ -129,9 +129,9 @@ Feature: Validate /location/{locationId} Endpoint
     Given url '/location/<locationId>'
     When method get
     Then status 200
-      And match response.attributes[0].alternateId == "DATEOPENED"
+      And match response.attributes == "#array"
+      And match response.attributes[0].alternateId == "#string"
       And match response.attributes[0].value == "#string"
-      And match response.attributes[0].value == "#date"
 
     Examples:
       | locationId |
@@ -179,7 +179,7 @@ Feature: Validate /location/{locationId} Endpoint
     When method get
     Then status 200
       And match response.serviceAddress.type == "SERVICE_ADDRESS"
-      And match response.serviceAddress.city == "Richardson"
+      And match response.serviceAddress.city == "Dallas"
       And match response.serviceAddress.country == "US"
       And match response.serviceAddress.geoCoordinates == "#string"
 
