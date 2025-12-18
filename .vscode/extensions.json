@@ -3,6 +3,8 @@
     "biomejs.biome",
     "github.vscode-pull-request-github",
     "eamodio.gitlens",
-    "alexkrechik.cucumberautocomplete"
+    "alexkrechik.cucumberautocomplete",
+    "cucumber.cucumber-official",
+    "ms-vscode.vscode-language-pack-en"
   ]
 }

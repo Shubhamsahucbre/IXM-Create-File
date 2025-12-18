@@ -1,7 +1,11 @@
 Feature: Person Service
+<<<<<<< HEAD
 
 
   @shubhamsahu
+=======
+  @ixm-web
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # Endpoint: GET /identity/init
   # This endpoint is called by frontend when users access the IXM frontend platform
   # First the API searches if record exists in Identity collection, using the id property derived from the email in ID token:
@@ -9,6 +13,7 @@ Feature: Person Service
   # if a record is not found, one is created in Identity collection
   Scenario: Search Identity by id property derived from the email in ID token
     Given headers {"Authorization":"","x-id-token":""}
+<<<<<<< HEAD
         #Endpoint: /identity/init
     Given url '/identity/init'
     When method get
@@ -17,6 +22,23 @@ Feature: Person Service
 
 
   @ixm-web @localCheck
+=======
+    Given url '/ixm/identity/init'
+    When method get
+    Then status 200
+      And match response.id == "#regexp ^[0-9a-f]{24}$"
+      And match response.email == "#string"
+      And match response.firstName == "#string"
+      And match response.lastName == "#string"
+      And match response.authRoles == "#array"
+      And match response.authBuildingIds == "#array"
+      And match response.authBuildings == "#array"
+      And match response.preferences.prompts == "#array"
+      And match response.organizationId == "#regexp ^[0-9a-f]{24}$"
+
+
+  @ixm-web
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # Endpoint: GET /identity
   # This endpoint is to Search & retrieve list of all identities
   Scenario: List All Identities
@@ -37,15 +59,25 @@ Feature: Person Service
 
       And match response.data[0].id == "#regexp ^[0-9a-f]{24}$"
       And match response.data[0].email == "#string"
+<<<<<<< HEAD
       And match response.data[0].fullName == "#string"
       # Note: firstName and lastName are optional fields
+=======
+      And match response.data[0].firstName == "#string"
+      And match response.data[0].lastName == "#string"
+      And match response.data[0].fullName == "#string"
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
 
   @getPrompt
   # Endpoint: GET /identity/{identityId}/prompt
   # This endpoint is to retrieve list of all Prompts associated to an Identity
   Scenario: List All types of Prompts based on IdentityId
     Given headers {"Authorization":"","x-id-token":""}
+<<<<<<< HEAD
     Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+=======
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
     When method get
     Then status 200
     Then match response is array
@@ -57,7 +89,11 @@ Feature: Person Service
       And match response[0].content == "#string"
       And match response[0].schedule == "#string"
 
+<<<<<<< HEAD
   @getPromptnegative
+=======
+  @getPromptnegative @get
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # Endpoint: GET /identity/{identityId}/prompt
   # This endpoint is to retrieve list of all Prompts associated to an Identity
   Scenario: List All types of Prompts based on IdentityId
@@ -72,12 +108,20 @@ Feature: Person Service
       | fbdeefae6bafc1a219988ed56 |
 
 
+<<<<<<< HEAD
   @bookmarkPrompt
+=======
+  @bookmarkPrompt @get
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # Endpoint: POST /identity/{identityId}/prompt
   # This endpoint is to Bookmark Prompt associated to an Identity
   Scenario: Bookmark Prompt based on IdentityId
     Given headers {"Authorization": "", "x-id-token": ""}
+<<<<<<< HEAD
     Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+=======
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
     Given request
       """
       {
@@ -111,12 +155,20 @@ Feature: Person Service
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building |
 
 
+<<<<<<< HEAD
   @schedulePrompt
+=======
+  @schedulePrompt @get
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # Endpoint: POST /identity/{identityId}/prompt
   # This endpoint is to schedule Prompt associated to an Identity
   Scenario: Schedule Prompt based on IdentityId
     Given headers {"Authorization": "", "x-id-token": ""}
+<<<<<<< HEAD
     Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+=======
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
     Given request
       """
       {
@@ -151,14 +203,23 @@ Feature: Person Service
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building |
 
 
+<<<<<<< HEAD
   @schedulePrompt @updatePrompt @deletePrompt
   # Endpoint: PUT /ixm/identity/{identityId}/prompt
+=======
+  @schedulePrompt @updatePrompt @deletePrompt @get
+  # Endpoint: PUT /identity/{identityId}/prompt
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # This endpoint is to update Prompt using id, associated to an Identity
   Scenario: Schedule Update and Delete Prompt based on IdentityId
 
     # First: Schedule the prompt
     Given headers {"Authorization": "", "x-id-token": ""}
+<<<<<<< HEAD
     Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+=======
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
     Given request
       """
       {
@@ -177,7 +238,11 @@ Feature: Person Service
 
     # Then: Update the prompt using the stored ID
     Given headers {"Authorization": "", "x-id-token": ""}
+<<<<<<< HEAD
     Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "fbdeefae6bafc1a219988ed5"}
+=======
+    Given url '/identity/{identityId}/prompt' with path parameters {"identityId": "8b85faca8f8251b4fa06156f"}
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
     Given request with variables
       """
       {
@@ -220,8 +285,13 @@ Feature: Person Service
       | buildingId | persona        | content                           | schedule    | updatedContent                   | updatedSchedule |
       | LUK100002  | WORKPLACE_CARE | Point of contacts of the Building | FREQ=WEEKLY | how many visitors arriving today | FREQ=MONTHLY    |
 
+<<<<<<< HEAD
   @get_allOrg_details
   # Endpoint: GET /organization
+=======
+  @get_allOrg_details @get
+  # Endpoint: GET /ixm/organization
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # This endpoint is to get All Organization details
   Scenario: Get All Organization details
     Given headers {"Authorization": "", "x-id-token": ""}
@@ -229,7 +299,11 @@ Feature: Person Service
     When method get
     Then status 200
 
+<<<<<<< HEAD
   @get_org_details_byOrgId
+=======
+  @get_org_details_byOrgId @get
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # Endpoint: GET /organization/{organizationId}
   # This endpoint is to get Organization details by organizationId
   Scenario: Get Organization details by organizationId
@@ -255,6 +329,7 @@ Feature: Person Service
       """
     Examples:
       | organizationId           |
+<<<<<<< HEAD
       | 67613c760d3e7b682ff2dd1f |
 
 
@@ -301,6 +376,56 @@ Feature: Person Service
 
   @updateRecertifier_byOrgId
   # Endpoint: UPDATE /ixm/organization/{organizationId}/recertifier
+=======
+      #| 67b70167901e9a67bc3baed5 |
+      | 67613c760d3e7b682ff2dd1f |
+
+
+  # @update_org_details_byOrgId
+  # # Endpoint: UPDATE /organization/{organizationId}
+  # # This endpoint is to update Organization details by organizationId
+  # Scenario: Update Organization details by organizationId
+  #   Given headers {"Authorization": "", "x-id-token": ""}
+  #   Given url '/organization/{organizationId}' with path parameters {"organizationId": "<organizationId>"}
+  #   Given request
+  #     """
+  #     {
+  #       "alternateId": "<alternateId>",
+  #       "name": "<name>",
+  #       "type": "<type>",
+  #       "tenantId": "<tenantId>"
+  #     }
+  #     """
+  #   When method put
+  #   Then status 200
+  #     And match response ==
+  #     """
+  #     {
+  #       "id": "#string",
+  #       "alternateId": "#string",
+  #       "name": "#string",
+  #       "type": "#string",
+  #       "tenantId": "#string",
+  #       "audit": {
+  #         "createdBy": "#string",
+  #         "createdTs": "#date",
+  #         "lastModifiedBy": "#string",
+  #         "lastModifiedTs": "#date"
+  #       }
+  #     }
+  #     """
+  #     And match response.id == "<organizationId>"
+  #     And match response.alternateId == "<alternateId>"
+  #     And match response.name == "<name>"
+  #     And match response.type == "<type>"
+  #   Examples:
+  #     | organizationId           | alternateId | name          | type    |
+  #     | 67613c760d3e7b682ff2dd1f | US          | United States | COUNTRY |
+
+
+  @updateRecertifier_byOrgId @get
+  # Endpoint: UPDATE /organization/{organizationId}/recertifier
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   # This endpoint is to update recertifier by organizationId
   Scenario: Update recertifier by organizationId
     Given headers {"Authorization": "", "x-id-token": ""}
@@ -346,3 +471,69 @@ Feature: Person Service
     Examples:
       | organizationId           | email              | firstName | lastName | identityId               |
       | 6793469ce0e6026f78c37115 | host.test@cbre.com | Host      | Test     | fbdeefae6bafc1a219988ed5 |
+<<<<<<< HEAD
+=======
+  # 67b70167901e9a67bc3baed5
+
+  #********** IDENTITY DETAILS  **********
+
+  @get_Identity_details_byIdentityId @get @toDebug
+  # Endpoint: GET /identity/{identityId}
+  # This endpoint is to get Identity details by identityId
+  Scenario: Get identity details by identityId
+    Given headers {"Authorization": "", "x-id-token": ""}
+    Given url '/identity/{identityId}' with path parameters {"identityId": "<identityId>"}
+    When method get
+    Then status 200
+      And match response == ixm/location/identity.json
+
+    Examples:
+      | identityId               |
+      | fbdeefae6bafc1a219988ed5 |
+
+  @updatepreferences_byidentityId
+  # Endpoint: UPDATE /identity/{identityId}/preferences
+  # This endpoint is to update identity preferences by identityId
+  Scenario: Update identity preferences by identityId
+    Given headers {"Authorization": "", "x-id-token": ""}
+    Given url '/identity/{identityId}/preferences' with path parameters {"identityId": "<identityId>"}
+    Given request with variables
+      """
+      {
+        "defaultBuildingId": "<buildingId>",
+        "temperatureUnit": "<temperatureUnit>",
+        "subscriptions": {
+          "dailySummaryByEmail": "<dailySummaryByEmail>"
+        },
+        "isOnBoarded": true
+      }
+      """
+    When method put
+    Then status 200
+      And match response == ixm/location/identity.json
+      And match response.id == "<identityId>"
+      And match response.preferences.defaultBuildingId == "<buildingId>"
+      And match response.preferences.temperatureUnit == "<temperatureUnit>"
+      And match response.preferences.subscriptions.dailySummaryByEmail == "#boolean"
+    Examples:
+      | identityId               | buildingId | temperatureUnit | dailySummaryByEmail |
+      | fbdeefae6bafc1a219988ed5 | LUS140664  | F               | false               |
+      | fbdeefae6bafc1a219988ed5 | LUK100002  | C               | true                |
+
+
+  @updateauthRoles_byidentityId
+  # Endpoint: UPDATE /identity/{identityId}/authRoles
+  # This endpoint is to update identity auth roles by identityId
+  Scenario: Update identity auth roles by identityId
+    Given headers {"Authorization": "", "x-id-token": ""}
+    Given url '/identity/{identityId}/authRoles' with path parameters {"identityId": "<identityId>"}
+    Given request ["<role>"]
+    When method put
+    Then status 200
+      And match response.id == "<identityId>"
+      And match response.authRoles[0] == "<role>"
+    Examples:
+      | identityId               | role  |
+      | 8b85faca8f8251b4fa06156f | user  |
+      | 8b85faca8f8251b4fa06156f | admin |
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313

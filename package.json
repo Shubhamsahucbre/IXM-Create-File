@@ -9,7 +9,7 @@
     "date-fns": "3.6.0",
     "googleapis": "146.0.0",
     "lodash": "4.17.21",
-    "playwright": "1.50.1"
+    "playwright": "^1.57.0"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",
@@ -17,14 +17,16 @@
     "@cucumber/pretty-formatter": "1.0.1",
     "@swc/core": "1.10.15",
     "@swc/helpers": "0.5.15",
+    "@types/lodash": "^4.17.21",
     "@types/mime-types": "2.1.4",
     "@types/node": "20.17.17",
     "cross-env": "7.0.3",
-    "cucumber-html-reporter": "7.2.0",
+    "cucumber-html-reporter": "^6.0.0",
     "dotenv": "16.4.7",
     "husky": "9.1.7",
     "lint-staged": "15.4.3",
     "mime-types": "2.1.35",
+    "nodemailer": "^7.0.11",
     "ts-node": "10.9.2",
     "typescript": "5.7.3"
   },
@@ -47,7 +49,13 @@
     "testIxm": "npx cucumber-js --profile ixm --exit --tags",
     "testDebugIxm": "cross-env DEBUG=true npx cucumber-js --profile ixm --exit --tags",
     "testCode": "npx cucumber-js --exit --profile selfTest",
-    "verify": "lint-staged && tsc --noEmit"
+    "verify": "lint-staged && tsc --noEmit",
+    "export-swagger": "node src/steps/convert_to_Excel.js",
+    "report": "node generate-report.js",
+    "test:report": "npm run testIxm \"\" && npm run report",
+    "email:send": "node send-email-report.js",
+    "email:test": "node test-smtp.js",
+    "test:email": "npm run testIxm \"\" && npm run report && npm run email:send"
   },
   "engines": {
     "node": ">=20"

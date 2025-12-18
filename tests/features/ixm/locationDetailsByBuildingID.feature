@@ -18,8 +18,14 @@ Feature: Validate /location-details Endpoint
     Given url '/location-details'
     When method get
     Then status 200
+<<<<<<< HEAD
       And match response.data == "#array"
       And match response.meta.total == "#number"
+=======
+      And match response.meta.total == "#number"
+      And match response.meta.skip == "#number"
+      And match response.data == "#array"
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
 
 
   # Scenarios for building IDs returning a full response
@@ -50,6 +56,7 @@ Feature: Validate /location-details Endpoint
       | buildingId |
       | LUS140719  |
 
+<<<<<<< HEAD
 
   # Scenario to validate response for missing or invalid buildingId
   @ixm @ixm-476 @error
@@ -60,12 +67,18 @@ Feature: Validate /location-details Endpoint
       And match response.data == "#array"
       And match response.meta.total == "#number"
 
+=======
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   @ixm @ixm-476 @error
   Scenario: Validate response for invalid buildingId
     Given url '/location-details?buildingId=INVALID_ID'
     When method get
     Then status 200
+<<<<<<< HEAD
       And match response.meta.total == "#number"
+=======
+      And match response.meta.total == 0
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
       And match response.data == "#array"
 
   # Scenario for validating metadata with data sets
@@ -95,6 +108,7 @@ Feature: Validate /location-details Endpoint
       And match response.data == "#array"
       And match response.meta.total == "#number"
 
+<<<<<<< HEAD
 @ixm @ixm-476 @crossFunctional
   Scenario: Validate consistency between /location and /location-details
     Given url '/location'
@@ -110,3 +124,20 @@ Feature: Validate /location-details Endpoint
     Then status 200
       And match response.data == "#array"
       And match response.meta.total == "#number"
+=======
+  @ixm @ixm-476 @crossFunctional
+  Scenario Outline: Validate consistency between /location and /location-details
+    Given url '/location'
+    When method get
+    Then status 200
+      And match response.data[<index>].id == "#string"
+    Given def bldgId = response.data[<index>].buildingId
+    Given url '/location-details' with query parameters { "buildingId": "$bldgId"}
+    When method get
+    Then status 200
+      And match response.data == "#array"
+
+    Examples:
+      | index | locationId |
+      | 0     | LUS140664  |
+>>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
