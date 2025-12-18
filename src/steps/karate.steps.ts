@@ -61,22 +61,13 @@ Given('url {string}', function (this: TestDataMemory, url: string) {
     );
   });
   debug(this, `url: ${newUrl}`);
-<<<<<<< HEAD
-  this.url = newUrl; // Stores URL in test context
-=======
   this.url = newUrl;
->>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   console.log(`Set URL to: ${this.url}`);
 });
 
 //Step def to handle URL with path parameters
 Given(
   'url {string} with path parameters {json}',
-<<<<<<< HEAD
-  // Handles parameterized URLs
-  // Example: Given url '/user/:id/posts' with path parameters {"id": "123"}
-=======
->>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   function (
     this: TestDataMemory,
     baseUrl: string,
@@ -120,10 +111,7 @@ Given(
       // Support both :paramName and {paramName} formats
       const colonPlaceholder = `:${key}`;
       const bracesPlaceholder = `{${key}}`;
-<<<<<<< HEAD
-=======
 
->>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
       if (processedUrl.includes(colonPlaceholder)) {
         processedUrl = processedUrl.replace(
           colonPlaceholder,
@@ -618,68 +606,6 @@ Then('status {int}', function (this: TestDataMemory, statusCode: number) {
   assert.equal(this.response.status, statusCode);
 });
 
-<<<<<<< HEAD
-// Compare values
-const compareValues = (
-  source: any,
-  target: any,
-  dataMemory?: TestDataMemory,
-) => {
-  // Handle variable references with $ prefix
-  let resolvedSource = source;
-  if (typeof source === 'string' && source.startsWith('$') && dataMemory) {
-    const variableName = source.slice(1); // Remove '$' prefix
-    const variableValue = dataMemory.load(variableName);
-    if (variableValue !== undefined) {
-      resolvedSource = variableValue;
-    }
-  }
-
-  if (resolvedSource === '#present') {
-    assert.ok(target, `"${target}" is not defined or is null`);
-  } else if (resolvedSource === '#null') {
-    assert.ok(target === null, `"${target}" is not null`);
-  } else if (resolvedSource === '#date') {
-    assert.ok(
-      (target as string).match(
-        /(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))/,
-      ),
-      `"${target}" is not a date string`,
-    );
-  } else if (
-    typeof resolvedSource === 'string' &&
-    resolvedSource.startsWith('#regexp ')
-  ) {
-    const regexp = resolvedSource.replace('#regexp ', '');
-    assert.ok(
-      (target as string).match(regexp),
-      `"${target}" is not match regexp ${regexp}`,
-    );
-  } else if (resolvedSource === '#ignore') {
-    // do nothing
-  } else if (resolvedSource === '#array') {
-    assert.ok(Array.isArray(target), `"${target}" is not an array`);
-  } else if (resolvedSource === '#object') {
-    assert.ok(
-      typeof target === 'object' && target !== null && !Array.isArray(target),
-      `"${target}" is not an object`,
-    );
-  } else if (resolvedSource === '#boolean') {
-    assert.ok(typeof target === 'boolean', `"${target}" is not a boolean`);
-  } else if (resolvedSource === '#number') {
-    assert.ok(typeof target === 'number', `"${target}" is not a number`);
-  } else if (resolvedSource === '#string') {
-    assert.ok(typeof target === 'string', `"${target}" is not a string`);
-  } else if (resolvedSource === '#uuid') {
-    assert.ok(
-      (target as string).match(
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
-      ),
-      `"${target}" is not a uuid`,
-    );
-  } else {
-    assert.equal(resolvedSource, target);
-=======
 // Helper function to validate special pattern values
 function validateSpecialPattern(pattern: string, target: any): void {
   switch (pattern) {
@@ -734,7 +660,6 @@ function validateSpecialPattern(pattern: string, target: any): void {
       break;
     default:
       throw new Error(`Unknown pattern: ${pattern}`);
->>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
   }
 }
 
@@ -800,21 +725,6 @@ const compareObjects = (
 
     // Check if source has pattern elements like ["#string"]
     source.forEach((el, index) => {
-<<<<<<< HEAD
-      compareObjects(
-        el,
-        (target as unknown[])[index],
-        `${path}[${index}]`,
-        dataMemory,
-      );
-    });
-  } else {
-    Object.keys(source as Record<string, unknown>).forEach((key) => {
-      if (source[key] && typeof source[key] === 'object') {
-        compareObjects(source[key], target[key], `${path}.${key}`, dataMemory);
-      } else {
-        compareValues(source[key], target[key], dataMemory);
-=======
       if (typeof el === 'string' && el.startsWith('#')) {
         // This is a pattern, validate each target element against it
         if (target.length > 0) {
@@ -828,7 +738,6 @@ const compareObjects = (
       } else {
         // This is a primitive value, compare directly
         compareValues(el, target[index], dataMemory);
->>>>>>> fae8cf3876fdf6b5bde71b5d10bf81c97e961313
       }
     });
   } else if (
